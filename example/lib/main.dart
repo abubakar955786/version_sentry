@@ -36,6 +36,7 @@ class MyHomePage extends StatefulWidget {
 class _MyHomePageState extends State<MyHomePage> {
   VersionSentryInfo? info;
   StreamSubscription<VersionSentryUpdateProgress>? _progressSubscription;
+  VersionSentryUpdateProgress? _progress;
 
   @override
   void initState() {
@@ -49,6 +50,8 @@ class _MyHomePageState extends State<MyHomePage> {
       debugPrint(progress.status.name); // pending, downloading, downloaded, installing, installed…
       debugPrint('${progress.percent}'); // 0–100, or null while indeterminate
       debugPrint(progress.label); // 'Downloading… 42%'
+
+      if (mounted) setState(() => _progress = progress);
 
       if (progress.status.isReadyToInstall) {
         VersionSentryAutoUpdate.completeInstall(); // installs and restarts the app
@@ -67,6 +70,33 @@ class _MyHomePageState extends State<MyHomePage> {
     if (info?.needsUpdate ?? false) {
       await VersionSentryAutoUpdate.start();
     }
+  }
+
+  /// A download or install is running, so the button shouldn't start another.
+  bool get _isUpdating {
+    final status = _progress?.status;
+    return status == VersionSentryUpdateStatus.pending ||
+        status == VersionSentryUpdateStatus.downloading ||
+        status == VersionSentryUpdateStatus.installing;
+  }
+
+  /// Status, percentage and byte counts from the latest progress tick.
+  List<Widget> _progressDetails() {
+    final progress = _progress;
+    if (progress == null) return const [Text('Status: idle')];
+
+    return [
+      Text('Status: ${progress.status.name}'), // pending, downloading, downloaded, installing…
+      Text(progress.label), // 'Downloading… 42%', 'Installing…'
+      Text('Progress: ${progress.percent?.toString() ?? '—'}%'),
+      Text('Bytes: ${progress.bytesDownloaded} / ${progress.totalBytesToDownload}'),
+      if (progress.status == VersionSentryUpdateStatus.downloading ||
+          progress.status == VersionSentryUpdateStatus.pending) ...[
+        const SizedBox(height: 8),
+        /// fraction is null while the size is unknown -> indeterminate bar.
+        LinearProgressIndicator(value: progress.fraction),
+      ],
+    ];
   }
 
   Future<void> _load() async {
@@ -101,34 +131,33 @@ class _MyHomePageState extends State<MyHomePage> {
       /// the built-in screens. So onPatchUpdate below still fires even with
       /// showPatchUpdate: false.
       ///
-      /// `request` carries both versions, the release note for this type, and
-      /// onUpdate (opens the store) / onDismiss, so your screen behaves like
-      /// the built-in ones.
+      /// Each handler is handed the VersionSentryInfo: both versions, the
+      /// update flags and storeUrl. Open storeUrl (e.g. with url_launcher) to
+      /// send the user to the Play Store or App Store.
       ///
-      /// Major: your own blocking route. Nothing dismisses it for you —
-      /// request.onDismiss is a no-op for this type.
-      // onMajorUpdate: (context, request) => Navigator.of(context).push(
+      /// Major: your own blocking route.
+      // onMajorUpdate: (context, info) => Navigator.of(context).push(
       //   MaterialPageRoute<void>(
-      //     builder: (_) => MyForcedUpdateScreen(request: request),
+      //     builder: (_) => MyForcedUpdateScreen(info: info),
       //   ),
       // ),
       ///
       /// Minor: your own sheet. Still throttled by updateReminder, so it
       /// fires at most once per interval — pass Duration.zero to be called on
       /// every launch and pace it yourself.
-      // onMinorUpdate: (context, request) => showModalBottomSheet<void>(
+      // onMinorUpdate: (context, info) => showModalBottomSheet<void>(
       //   context: context,
-      //   builder: (_) => MyUpdateSheet(request: request),
+      //   builder: (_) => MyUpdateSheet(info: info),
       // ),
       ///
       /// Patch: anything you like, down to a snackbar. Throttled like minor.
-      // onPatchUpdate: (context, request) =>
+      // onPatchUpdate: (context, info) =>
       //     ScaffoldMessenger.of(context).showSnackBar(
       //   SnackBar(
-      //     content: Text('Version ${request.info.storeVersion} is available'),
+      //     content: Text('Version ${info.storeVersion} is available'),
       //     action: SnackBarAction(
       //       label: 'Update',
-      //       onPressed: request.onUpdate,
+      //       onPressed: () => launchUrl(Uri.parse(info.storeUrl)),
       //     ),
       //   ),
       // ),
@@ -153,9 +182,11 @@ class _MyHomePageState extends State<MyHomePage> {
               Text('Store URL: ${info?.storeUrl ?? '…'}'),
               const SizedBox(height: 24),
               FilledButton(
-                onPressed: _startInAppUpdate,
+                onPressed: _isUpdating ? null : _startInAppUpdate,
                 child: const Text('Download in-app (Android)'),
               ),
+              const SizedBox(height: 16),
+              ..._progressDetails(),
             ],
           ),
         ),

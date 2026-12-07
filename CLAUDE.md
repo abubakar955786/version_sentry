@@ -71,7 +71,7 @@ Four layers, each usable on its own:
      two release-note strings are the only text knobs. Resist re-adding per-colour/per-style
      parameters; that was tried and cut back on purpose. Customisation goes through
      `onMajorUpdate` / `onMinorUpdate` / `onPatchUpdate` instead: a handler is handed the
-     `VersionSentryUpdateRequest` and replaces that type's built-in screen outright, so the
+     `VersionSentryInfo` (not the request) and replaces that type's built-in screen outright, so the
      `show*` flag for it no longer applies — the flags gate only the built-in screens. The
      largest-bump rule and `updateReminder` still apply to handlers (major excepted).
 

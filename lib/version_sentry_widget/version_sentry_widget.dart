@@ -8,6 +8,16 @@ import 'package:version_sentry/version_sentry_widget/bottom_sheet.dart';
 import 'package:version_sentry/version_sentry_widget/major_update_screen.dart';
 import 'package:version_sentry/version_sentry_widget/version_sentry_update_request.dart';
 
+/// Shows your own prompt for one update type.
+///
+/// You own the presentation: push a route, open a bottom sheet, show a dialog,
+/// or render nothing at all. [info] carries both versions, the update flags
+/// and `storeUrl` — open that to send the user to the Play Store or App Store.
+typedef VersionSentryUpdateHandler = void Function(
+  BuildContext context,
+  VersionSentryInfo info,
+);
+
 /// Wraps [child] and prompts for an update when the store has a newer version.
 ///
 /// Which prompt appears depends on which number of `major.minor.patch` moved:
@@ -71,8 +81,7 @@ class VersionSentryWidget extends StatefulWidget {
 
   /// The message shown on the update sheet for a patch update.
   ///
-  /// Only ever seen when [showPatchUpdate] is on, or when [onPatchUpdate] reads
-  /// `request.releaseNote`.
+  /// Only ever seen when [showPatchUpdate] is on and [onPatchUpdate] is null.
   final String patchReleaseNote;
 
   /// Shows your own major-update UI instead of the built-in blocking screen.
@@ -80,9 +89,6 @@ class VersionSentryWidget extends StatefulWidget {
   /// When set it is called on every launch that finds a major update, and
   /// [showMajorUpdate] is not consulted — the flag only gates the built-in
   /// screen. Major updates are never throttled by [updateReminder].
-  ///
-  /// Nothing is dismissed for you: a major update is meant to be mandatory, so
-  /// `request.onDismiss` is a no-op for this type.
   final VersionSentryUpdateHandler? onMajorUpdate;
 
   /// Shows your own minor-update UI instead of the built-in bottom sheet.
@@ -200,7 +206,7 @@ class _VersionSentryWidgetState extends State<VersionSentryWidget> {
     final handler = _handlerFor(request.type);
 
     if (handler != null) {
-      handler(context, request);
+      handler(context, request.info);
       return;
     }
 

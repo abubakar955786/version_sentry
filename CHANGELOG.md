@@ -1,3 +1,11 @@
+## 2.0.0-beta.5
+
+### Breaking
+- **`onMajorUpdate`, `onMinorUpdate` and `onPatchUpdate` now receive `VersionSentryInfo`** instead
+  of `VersionSentryUpdateRequest`: `(context, info)`. Open `info.storeUrl` to send the user to the
+  store. `VersionSentryUpdateHandler` moved to `version_sentry_widget.dart`.
+- `VersionSentryUpdateRequest` is now internal to the built-in screens.
+
 ## 2.0.0-beta.4
 
 ### Changed

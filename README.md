@@ -150,41 +150,36 @@ built-in screens that ship with the package.
 So `showPatchUpdate: false` with an `onPatchUpdate` handler still calls your handler: the flag
 switched off *our* patch sheet, not your code.
 
-Each handler hands you a `BuildContext` and a `VersionSentryUpdateRequest`, and you present it however
-you like — push a route, open a bottom sheet, show a dialog:
+Each handler hands you a `BuildContext` and the `VersionSentryInfo`, and you present it however you
+like — push a route, open a bottom sheet, show a dialog:
 
 ```dart
-import 'package:version_sentry/version_sentry_widget/version_sentry_update_request.dart';
-
 VersionSentryWidget(
   /// A blocking route of your own.
-  onMajorUpdate: (context, request) => Navigator.of(context).push(
-    MaterialPageRoute(builder: (_) => MyForcedUpdateScreen(request: request)),
+  onMajorUpdate: (context, info) => Navigator.of(context).push(
+    MaterialPageRoute(builder: (_) => MyForcedUpdateScreen(info: info)),
   ),
 
   /// Your own sheet.
-  onMinorUpdate: (context, request) => showModalBottomSheet(
+  onMinorUpdate: (context, info) => showModalBottomSheet(
     context: context,
-    builder: (_) => MyUpdateSheet(request: request),
+    builder: (_) => MyUpdateSheet(info: info),
   ),
 
   /// Patch updates are silent by default — a handler still reaches you.
-  onPatchUpdate: (context, request) => ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text('Version ${request.info.storeVersion} is available')),
+  onPatchUpdate: (context, info) => ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(content: Text('Version ${info.storeVersion} is available')),
   ),
 
   child: const MyApp(),
 )
 ```
 
-The request carries everything the built-in screens use:
-
-| On the request        | What it is                                                          |
-|-----------------------|---------------------------------------------------------------------|
-| `info`                | The full `VersionSentryInfo`: both versions, flags, store URL        |
-| `releaseNote`         | The major, minor or patch release note, picked for this type         |
-| `onUpdate()`          | Opens the Play Store or App Store page                               |
-| `onDismiss()`         | Closes the prompt. A no-op for major updates, which are mandatory    |
+`info` is the same `VersionSentryInfo` that `VersionSentry.versionSentryInfo()` returns:
+`currentVersion`, `storeVersion`, the `isMajorUpdate` / `isMinorUpdate` / `isPatchUpdate` flags,
+`releaseNotes` from the store, and `storeUrl`. To send the user to the store, open `storeUrl` — for
+example with `launchUrl(Uri.parse(info.storeUrl), mode: LaunchMode.externalApplication)` from
+`url_launcher`. Dismissing your own route or sheet is up to you.
 
 The full matrix, per update type:
 

@@ -17,18 +17,9 @@ enum VersionSentryUpdateType {
   patch,
 }
 
-/// Shows your own prompt for one update type.
-///
-/// You own the presentation: push a route, open a bottom sheet, show a dialog,
-/// or render nothing at all. [request] carries the version pair, the release
-/// note and the `onUpdate` / `onDismiss` callbacks, so a custom screen opens
-/// the store the same way the built-in ones do.
-typedef VersionSentryUpdateHandler = void Function(
-  BuildContext context,
-  VersionSentryUpdateRequest request,
-);
-
 /// The state of one update prompt, handed to the built-in screens.
+///
+/// Internal: custom handlers receive the [VersionSentryInfo] instead.
 class VersionSentryUpdateRequest {
   /// Which number in the version moved.
   final VersionSentryUpdateType type;
