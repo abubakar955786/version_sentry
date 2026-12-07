@@ -1,3 +1,11 @@
+## 2.0.0-beta.4
+
+### Changed
+- **Major-update header background** now blends `primaryColor` over `scaffoldBackgroundColor`
+  instead of using a semi-transparent `Scaffold` background, fixing appearance in light themes.
+- Hid the `currentVersion → storeVersion` subtitle on the built-in major-update screen and bottom
+  sheet, tightened spacing, and reduced the release-note font size by 1.
+
 ## 2.0.0-beta.3
 
 ### Breaking

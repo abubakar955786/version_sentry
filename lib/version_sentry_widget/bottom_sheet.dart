@@ -13,6 +13,10 @@ class VersionSentryUpdateSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final noteBaseStyle = theme.textTheme.bodyLarge ?? const TextStyle(fontSize: 16);
+    final noteStyle = noteBaseStyle.copyWith(
+      fontSize: (noteBaseStyle.fontSize ?? 16) - 1,
+    );
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -37,17 +41,17 @@ class VersionSentryUpdateSheet extends StatelessWidget {
                   style: theme.textTheme.titleLarge
                       ?.copyWith(fontWeight: FontWeight.w600)),
 
-              const SizedBox(height: 4),
-              Text(
-                '${request.info.currentVersion}  →  ${request.info.storeVersion}',
-                style: theme.textTheme.bodySmall,
-              ),
+              // const SizedBox(height: 4),
+              // Text(
+              //   '${request.info.currentVersion}  →  ${request.info.storeVersion}',
+              //   style: theme.textTheme.bodySmall,
+              // ),
 
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               Text(
                 request.releaseNote,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodyLarge,
+                style: noteStyle,
               ),
 
               const SizedBox(height: 24),

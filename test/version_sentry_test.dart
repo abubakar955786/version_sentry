@@ -124,12 +124,12 @@ void main() {
       ));
     }
 
-    testWidgets('shows the version pair, the note and both actions',
+    testWidgets('shows the note and both actions',
         (WidgetTester tester) async {
       await pumpSheet(tester, buildPatchRequest());
 
       expect(find.text('Update Available'), findsOneWidget);
-      expect(find.text('1.0.0  →  2.1.1'), findsOneWidget);
+      expect(find.text('1.0.0  →  2.1.1'), findsNothing);
       /// The patch note, not the minor one: the sheet is shared, the message isn't.
       expect(find.text('A few fixes are ready.'), findsOneWidget);
       expect(find.text('Cancel'), findsOneWidget);

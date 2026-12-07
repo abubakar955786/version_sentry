@@ -15,12 +15,19 @@ class VersionSentryMajorUpdateScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final titleStyle = theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600);
+    final noteBaseStyle = theme.textTheme.bodyLarge ?? const TextStyle(fontSize: 16);
+    final noteStyle = noteBaseStyle.copyWith(
+      fontSize: (noteBaseStyle.fontSize ?? 16) - 1,
+    );
 
     /// A major update is mandatory, so the back button must not escape it.
     return PopScope(
       canPop: false,
       child: Scaffold(
-        backgroundColor: theme.primaryColor.withValues(alpha: 0.2),
+        backgroundColor: Color.alphaBlend(
+          theme.primaryColor.withValues(alpha: 0.12),
+          theme.scaffoldBackgroundColor,
+        ),
         body: SafeArea(
           bottom: false,
           child: Column(
@@ -61,19 +68,19 @@ class VersionSentryMajorUpdateScreen extends StatelessWidget {
                       Text('Update Required to Continue',
                           style: titleStyle?.copyWith(fontSize: 18)),
 
-                      const SizedBox(height: 4),
-                      Text(
-                        '${request.info.currentVersion}  →  ${request.info.storeVersion}',
-                        style: theme.textTheme.bodySmall,
-                      ),
+                      // const SizedBox(height: 4),
+                      // Text(
+                      //   '${request.info.currentVersion}  →  ${request.info.storeVersion}',
+                      //   style: theme.textTheme.bodySmall,
+                      // ),
 
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 4),
                       Padding(
                         padding: const EdgeInsets.all(8.0),
                         child: Text(
                           request.releaseNote,
                           textAlign: TextAlign.center,
-                          style: theme.textTheme.bodyLarge,
+                          style: noteStyle,
                         ),
                       ),
 
