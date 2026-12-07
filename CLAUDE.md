@@ -64,8 +64,9 @@ Four layers, each usable on its own:
    - **major** → a pushed route holding the blocking `VersionSentryMajorUpdateScreen`
    - **minor** and **patch** → `showModalBottomSheet` holding the same `VersionSentryUpdateSheet`;
      only the release note differs (`minorReleaseNote` / `patchReleaseNote`)
-   - Both screens sit inside `VersionSentryProgressBuilder`, a `StreamBuilder` over
-     `request.progressStream` that re-runs the build with `request.copyWith(progress: …)`.
+   - Update on either screen always opens the store page (`_openStore`). The widget does not use
+     layer 3 and shows no download progress — that was removed on purpose; apps wanting an in-app
+     download listen to `VersionSentryAutoUpdate.progress` themselves.
    - `VersionSentryWidget` has no styling hooks — the screens read the host app's `Theme`, and the
      two release-note strings are the only text knobs. Resist re-adding per-colour/per-style
      parameters; that was tried and cut back on purpose. Customisation goes through
@@ -82,12 +83,11 @@ Four layers, each usable on its own:
   test coverage for them.
 - **Two independent sources of truth.** Layers 1–2 scrape the store version; Play's in-app update API
   (layer 3) decides availability itself and ignores the scraped value. They can disagree while a
-  release rolls out. `VersionSentryWidget` uses the scrape to decide *which prompt* to show and Play to
-  perform the download.
+  release rolls out. `VersionSentryWidget` uses only the scrape; Play is consulted only by apps that
+  call `VersionSentryAutoUpdate` directly.
 - **The in-app update flow cannot be tested from this repo.** Play only serves updates to builds
   installed from Google Play, compared against the version live on Play. A local `flutter run` build
-  always reports no update available; it needs internal app sharing or an internal testing track. If
-  the flow can't start, `_startUpdate` falls back to opening the store page.
+  always reports no update available; it needs internal app sharing or an internal testing track.
 - **`totalBytesToDownload` is only defined while the status is `downloading`.** So
   `VersionSentryUpdateProgress.fraction` and `.percent` are nullable by design, and null means
   "indeterminate", not zero. Don't "fix" this by defaulting to 0.
@@ -105,8 +105,8 @@ Four layers, each usable on its own:
   `package:version_sentry/version_sentry_widget/version_sentry_widget.dart`) — see
   `example/lib/main.dart`. Adding exports is a public-API change; keep the deep paths working.
 - **`VersionSentryUpdateRequest` is internal plumbing**, not a public extension point: it bundles
-  what the two built-in screens need. It carries a `progress` snapshot plus the `progressStream`
-  behind it, and `copyWith` exists only to refresh that snapshot.
+  what the two built-in screens need: type, info, release note, `onUpdate` (opens the store) and
+  `onDismiss`.
 - **The widget never shows the store's release notes.** It shows `majorReleaseNote`,
   `minorReleaseNote` or `patchReleaseNote` — one per update type.
   `VersionSentryInfo.releaseNotes` still carries the scraped notes for programmatic use.

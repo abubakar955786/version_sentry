@@ -2,13 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:version_sentry/auto_update/version_sentry_auto_update.dart';
-import 'package:version_sentry/auto_update/version_sentry_update_progress.dart';
 import 'package:version_sentry/version_sentry.dart';
 import 'package:version_sentry/version_sentry_info.dart';
 import 'package:version_sentry/version_sentry_widget/bottom_sheet.dart';
 import 'package:version_sentry/version_sentry_widget/major_update_screen.dart';
-import 'package:version_sentry/version_sentry_widget/version_sentry_progress_builder.dart';
 import 'package:version_sentry/version_sentry_widget/version_sentry_update_request.dart';
 
 /// Wraps [child] and prompts for an update when the store has a newer version.
@@ -28,13 +25,15 @@ import 'package:version_sentry/version_sentry_widget/version_sentry_update_reque
 /// A release can move more than one number at once, in which case the largest
 /// wins: 1.0.0 -> 2.1.1 is one major update, not three prompts.
 ///
+/// Tapping Update on a built-in screen opens the Play Store or App Store page.
+/// For an in-app download on Android, drive `VersionSentryAutoUpdate` yourself.
+///
 /// Pass a handler to show your own UI for that type. A handler takes over
 /// outright — the built-in screen isn't shown, and the `show*` flag for that
 /// type no longer applies, since the flags only gate the built-in screens.
 ///
 /// ```dart
 /// VersionSentryWidget(
-///   autoUpdate: true,
 ///   showMajorUpdate: true,
 ///   showMinorUpdate: true,
 ///   showPatchUpdate: false,
@@ -45,12 +44,6 @@ import 'package:version_sentry/version_sentry_widget/version_sentry_update_reque
 class VersionSentryWidget extends StatefulWidget {
   /// The app this widget wraps. Rendered unchanged, with prompts shown over it.
   final Widget child;
-
-  /// Download the update inside the app instead of opening the store page.
-  ///
-  /// Android only: it needs Play's in-app update API, so on iOS — and for
-  /// builds not installed from Play — it falls back to opening the store page.
-  final bool autoUpdate;
 
   /// Show the blocking full-screen prompt when the major number moves.
   final bool showMajorUpdate;
@@ -109,7 +102,6 @@ class VersionSentryWidget extends StatefulWidget {
   const VersionSentryWidget({
     super.key,
     required this.child,
-    this.autoUpdate = true,
     this.showMajorUpdate = true,
     this.showMinorUpdate = true,
     this.showPatchUpdate = false,
@@ -236,12 +228,7 @@ class _VersionSentryWidgetState extends State<VersionSentryWidget> {
         VersionSentryUpdateType.minor => widget.minorReleaseNote,
         VersionSentryUpdateType.patch => widget.patchReleaseNote,
       },
-      progress: null,
-      progressStream: widget.autoUpdate
-          ? VersionSentryAutoUpdate.progress
-          : const Stream<VersionSentryUpdateProgress>.empty(),
-      onUpdate: () => _startUpdate(info),
-      onInstall: VersionSentryAutoUpdate.completeInstall,
+      onUpdate: () => _openStore(info),
       onDismiss: isMajor ? () {} : _dismiss,
     );
   }
@@ -254,16 +241,12 @@ class _VersionSentryWidgetState extends State<VersionSentryWidget> {
   void _showMajorScreen(VersionSentryUpdateRequest request) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => VersionSentryProgressBuilder(
-          request: request,
-          builder: (context, request) =>
-              VersionSentryMajorUpdateScreen(request: request),
-        ),
+        builder: (_) => VersionSentryMajorUpdateScreen(request: request),
       ),
     );
   }
 
-  /// Opens the update sheet, kept current by the progress stream.
+  /// Opens the update sheet shared by minor and patch updates.
   void _showSheet(VersionSentryUpdateRequest request) {
     showModalBottomSheet<void>(
       context: context,
@@ -271,27 +254,11 @@ class _VersionSentryWidgetState extends State<VersionSentryWidget> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.6),
-      builder: (_) => VersionSentryProgressBuilder(
-        request: request,
-        builder: (context, request) => VersionSentryUpdateSheet(request: request),
-      ),
+      builder: (_) => VersionSentryUpdateSheet(request: request),
     );
   }
 
-  /// Downloads in-app where possible, otherwise hands off to the store.
-  Future<void> _startUpdate(VersionSentryInfo info) async {
-    if (widget.autoUpdate && VersionSentryAutoUpdate.isSupported) {
-      final started = await VersionSentryAutoUpdate.start();
-      if (started) return;
-
-      /// Play declined — most often the build wasn't installed from Play — so
-      /// fall back to the store page rather than leaving the button dead.
-      debugPrint('VersionSentry: in-app update unavailable, opening the store');
-    }
-
-    await _openStore(info);
-  }
-
+  /// Sends the user to the Play Store or App Store page.
   Future<void> _openStore(VersionSentryInfo info) async {
     final uri = Uri.tryParse(info.storeUrl);
 

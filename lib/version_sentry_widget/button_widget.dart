@@ -19,7 +19,7 @@ class VersionSentryButtonWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 56,
+      height: 50,
       child: ElevatedButton(
         onPressed: onTap,
         style: buttonStyle ??
@@ -30,7 +30,7 @@ class VersionSentryButtonWidget extends StatelessWidget {
             ),
         child: Text(
           buttonText,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          style: const TextStyle(fontSize: 16),
         ),
       ),
     );

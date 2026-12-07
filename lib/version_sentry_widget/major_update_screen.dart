@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:version_sentry/version_sentry_widget/button_widget.dart';
-import 'package:version_sentry/version_sentry_widget/update_progress_view.dart';
 import 'package:version_sentry/version_sentry_widget/version_sentry_update_request.dart';
 
 /// The major-update screen: full-screen and blocking, with no way out but
@@ -16,7 +15,6 @@ class VersionSentryMajorUpdateScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final titleStyle = theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600);
-    final progress = request.progress;
 
     /// A major update is mandatory, so the back button must not escape it.
     return PopScope(
@@ -79,21 +77,12 @@ class VersionSentryMajorUpdateScreen extends StatelessWidget {
                         ),
                       ),
 
-                      if (progress != null) ...[
-                        const SizedBox(height: 20),
-                        VersionSentryUpdateProgressView(progress: progress),
-                      ],
-
                       const Spacer(),
                       SizedBox(
                         width: double.infinity,
                         child: VersionSentryButtonWidget(
-                          onTap: request.isBusy
-                              ? null
-                              : (request.isReadyToInstall
-                                  ? request.onInstall
-                                  : request.onUpdate),
-                          buttonText: request.isReadyToInstall ? 'Install' : 'Update',
+                          onTap: request.onUpdate,
+                          buttonText: 'Update',
                         ),
                       ),
                       const SizedBox(height: 20),

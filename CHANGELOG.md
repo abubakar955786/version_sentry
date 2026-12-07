@@ -1,3 +1,17 @@
+## 2.0.0-beta.3
+
+### Breaking
+- **The built-in screens no longer download in-app.** Tapping **Update** on the major-update screen or
+  the update sheet now always opens the Play Store or App Store page, and neither screen shows a
+  progress bar or an Install button any more.
+- **`autoUpdate` is removed from `VersionSentryWidget`.** For an in-app download on Android, use
+  `VersionSentryAutoUpdate` directly: listen to `VersionSentryAutoUpdate.progress` (e.g. in
+  `initState`), call `start()`, and `completeInstall()` once the status is `downloaded`.
+- `VersionSentryUpdateProgressView` and `VersionSentryProgressBuilder` are removed, along with
+  `update_progress_view.dart` and `version_sentry_progress_builder.dart`.
+- `VersionSentryUpdateRequest` loses `progress`, `progressStream`, `onInstall`, `isBusy`,
+  `isReadyToInstall`, `percent` and `copyWith`; `onUpdate` now opens the store page.
+
 ## 2.0.0-beta.2
 
 ### Breaking

@@ -35,11 +35,38 @@ class MyHomePage extends StatefulWidget {
 
 class _MyHomePageState extends State<MyHomePage> {
   VersionSentryInfo? info;
+  StreamSubscription<VersionSentryUpdateProgress>? _progressSubscription;
 
   @override
   void initState() {
     super.initState();
     _load();
+
+    /// The built-in screens only open the store. For an in-app download on
+    /// Android, listen here and handle the progress however you need — no UI
+    /// required. Subscribe before calling start(), or you'll miss early ticks.
+    _progressSubscription = VersionSentryAutoUpdate.progress.listen((progress) {
+      debugPrint(progress.status.name); // pending, downloading, downloaded, installing, installed…
+      debugPrint('${progress.percent}'); // 0–100, or null while indeterminate
+      debugPrint(progress.label); // 'Downloading… 42%'
+
+      if (progress.status.isReadyToInstall) {
+        VersionSentryAutoUpdate.completeInstall(); // installs and restarts the app
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _progressSubscription?.cancel();
+    super.dispose();
+  }
+
+  /// Starts Play's in-app download; progress arrives in the listener above.
+  Future<void> _startInAppUpdate() async {
+    if (info?.needsUpdate ?? false) {
+      await VersionSentryAutoUpdate.start();
+    }
   }
 
   Future<void> _load() async {
@@ -54,8 +81,6 @@ class _MyHomePageState extends State<MyHomePage> {
     /// Wraps the app and prompts on its own: major -> blocking full-screen,
     /// minor and patch -> the same bottom sheet (patch is off by default).
     return VersionSentryWidget(
-      autoUpdate: true,
-
       showMajorUpdate: true,
       showMinorUpdate: true,
       showPatchUpdate: false,
@@ -77,21 +102,14 @@ class _MyHomePageState extends State<MyHomePage> {
       /// showPatchUpdate: false.
       ///
       /// `request` carries both versions, the release note for this type, and
-      /// onUpdate / onInstall / onDismiss, so your screen drives the same flow
-      /// the built-in ones do. `request.progress` is a snapshot — wrap your
-      /// widget in VersionSentryProgressBuilder (imported from
-      /// version_sentry_widget/version_sentry_progress_builder.dart) to be
-      /// rebuilt on every download tick.
+      /// onUpdate (opens the store) / onDismiss, so your screen behaves like
+      /// the built-in ones.
       ///
       /// Major: your own blocking route. Nothing dismisses it for you —
       /// request.onDismiss is a no-op for this type.
       // onMajorUpdate: (context, request) => Navigator.of(context).push(
       //   MaterialPageRoute<void>(
-      //     builder: (_) => VersionSentryProgressBuilder(
-      //       request: request,
-      //       builder: (context, request) =>
-      //           MyForcedUpdateScreen(request: request),
-      //     ),
+      //     builder: (_) => MyForcedUpdateScreen(request: request),
       //   ),
       // ),
       ///
@@ -100,10 +118,7 @@ class _MyHomePageState extends State<MyHomePage> {
       /// every launch and pace it yourself.
       // onMinorUpdate: (context, request) => showModalBottomSheet<void>(
       //   context: context,
-      //   builder: (_) => VersionSentryProgressBuilder(
-      //     request: request,
-      //     builder: (context, request) => MyUpdateSheet(request: request),
-      //   ),
+      //   builder: (_) => MyUpdateSheet(request: request),
       // ),
       ///
       /// Patch: anything you like, down to a snackbar. Throttled like minor.
@@ -137,86 +152,14 @@ class _MyHomePageState extends State<MyHomePage> {
               Text('Patch: ${info?.isPatchUpdate ?? false}'),
               Text('Store URL: ${info?.storeUrl ?? '…'}'),
               const SizedBox(height: 24),
-              const Expanded(child: ManualUpdatePanel()),
+              FilledButton(
+                onPressed: _startInAppUpdate,
+                child: const Text('Download in-app (Android)'),
+              ),
             ],
           ),
         ),
       ),
-    );
-  }
-}
-
-/// Driving the update yourself, with no packaged UI at all.
-///
-/// This is the `if (needsUpdate) { ... }` shape: ask whether an update exists,
-/// start the download, watch the status and percentage, then install.
-class ManualUpdatePanel extends StatefulWidget {
-  const ManualUpdatePanel({super.key});
-
-  @override
-  State<ManualUpdatePanel> createState() => _ManualUpdatePanelState();
-}
-
-class _ManualUpdatePanelState extends State<ManualUpdatePanel> {
-  StreamSubscription<VersionSentryUpdateProgress>? _subscription;
-  VersionSentryUpdateProgress? _progress;
-
-  @override
-  void initState() {
-    super.initState();
-
-    /// Subscribe before starting, so no early ticks are missed.
-    _subscription = VersionSentryAutoUpdate.progress.listen((progress) {
-      if (!mounted) return;
-      setState(() => _progress = progress);
-    });
-  }
-
-  @override
-  void dispose() {
-    _subscription?.cancel();
-    super.dispose();
-  }
-
-  Future<void> _runAutoUpdate() async {
-    final info = await VersionSentry.versionSentryInfo();
-
-    if (info?.needsUpdate ?? false) {
-      await VersionSentryAutoUpdate.start();
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final progress = _progress;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text('Manual flow', style: TextStyle(fontWeight: FontWeight.w600)),
-        const SizedBox(height: 8),
-        Text('Status: ${progress?.status.name ?? 'idle'}'),
-        Text('Progress: ${progress?.percent?.toString() ?? '—'}%'),
-        if (progress?.fraction != null)
-          LinearProgressIndicator(value: progress!.fraction),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            FilledButton(
-              onPressed: _runAutoUpdate,
-              child: const Text('Start download'),
-            ),
-            const SizedBox(width: 12),
-            OutlinedButton(
-              /// Only does anything once the status reads `downloaded`.
-              onPressed: (progress?.status.isReadyToInstall ?? false)
-                  ? VersionSentryAutoUpdate.completeInstall
-                  : null,
-              child: const Text('Install'),
-            ),
-          ],
-        ),
-      ],
     );
   }
 }

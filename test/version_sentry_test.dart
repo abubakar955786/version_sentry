@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:version_sentry/version_sentry_info.dart';
-import 'package:version_sentry/auto_update/version_sentry_update_progress.dart';
 import 'package:version_sentry/version_sentry_widget/button_widget.dart';
 import 'package:version_sentry/version_sentry_widget/bottom_sheet.dart';
 import 'package:version_sentry/version_sentry_widget/version_sentry_update_request.dart';
@@ -29,18 +28,14 @@ VersionSentryInfo buildInfo({
 }
 
 VersionSentryUpdateRequest buildPatchRequest({
-  VersionSentryUpdateProgress? progress,
   VoidCallback? onDismiss,
   Future<void> Function()? onUpdate,
-  Future<void> Function()? onInstall,
 }) {
   return VersionSentryUpdateRequest(
     type: VersionSentryUpdateType.patch,
     info: buildInfo(isPatchUpdate: true),
     releaseNote: 'A few fixes are ready.',
-    progress: progress,
     onUpdate: onUpdate ?? () async {},
-    onInstall: onInstall ?? () async {},
     onDismiss: onDismiss ?? () {},
   );
 }
@@ -107,7 +102,6 @@ void main() {
     });
 
     testWidgets('renders disabled when onTap is null', (WidgetTester tester) async {
-      /// The default UI passes null while a download is running.
       await tester.pumpWidget(const MaterialApp(
         home: Scaffold(
           body: VersionSentryButtonWidget(onTap: null, buttonText: 'Update'),
@@ -152,61 +146,17 @@ void main() {
       expect(dismissed, 1);
     });
 
-    testWidgets('hides the progress view until a tick arrives',
+    testWidgets('Update reports a tap and shows no progress',
         (WidgetTester tester) async {
-      await pumpSheet(tester, buildPatchRequest());
+      var updated = 0;
+      await pumpSheet(tester, buildPatchRequest(onUpdate: () async => updated++));
+
       expect(find.byType(LinearProgressIndicator), findsNothing);
 
-      await pumpSheet(
-        tester,
-        buildPatchRequest(
-          progress: const VersionSentryUpdateProgress(
-            status: VersionSentryUpdateStatus.downloading,
-            bytesDownloaded: 50,
-            totalBytesToDownload: 100,
-          ),
-        ),
-      );
-
-      expect(find.byType(LinearProgressIndicator), findsOneWidget);
-    });
-
-    testWidgets('disables the button while a download runs',
-        (WidgetTester tester) async {
-      await pumpSheet(
-        tester,
-        buildPatchRequest(
-          progress: const VersionSentryUpdateProgress(
-            status: VersionSentryUpdateStatus.downloading,
-          ),
-        ),
-      );
-
-      final update = find.widgetWithText(ElevatedButton, 'Update');
-      expect(tester.widget<ElevatedButton>(update).enabled, isFalse);
-    });
-
-    testWidgets('offers Install once the download finished',
-        (WidgetTester tester) async {
-      var installed = 0;
-
-      await pumpSheet(
-        tester,
-        buildPatchRequest(
-          progress: const VersionSentryUpdateProgress(
-            status: VersionSentryUpdateStatus.downloaded,
-          ),
-          onInstall: () async => installed++,
-        ),
-      );
-
-      expect(find.text('Install'), findsOneWidget);
-      expect(find.text('Update'), findsNothing);
-
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Install'));
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Update'));
       await tester.pump();
 
-      expect(installed, 1);
+      expect(updated, 1);
     });
   });
 }

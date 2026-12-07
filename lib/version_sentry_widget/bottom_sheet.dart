@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:version_sentry/version_sentry_widget/button_widget.dart';
-import 'package:version_sentry/version_sentry_widget/update_progress_view.dart';
 import 'package:version_sentry/version_sentry_widget/version_sentry_update_request.dart';
 
 /// The minor/patch prompt: a dismissible sheet with Cancel and Update.
@@ -14,7 +13,6 @@ class VersionSentryUpdateSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final progress = request.progress;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -52,11 +50,6 @@ class VersionSentryUpdateSheet extends StatelessWidget {
                 style: theme.textTheme.bodyLarge,
               ),
 
-              if (progress != null) ...[
-                const SizedBox(height: 20),
-                VersionSentryUpdateProgressView(progress: progress),
-              ],
-
               const SizedBox(height: 24),
               Row(
                 children: [
@@ -69,14 +62,8 @@ class VersionSentryUpdateSheet extends StatelessWidget {
                   const SizedBox(width: 20),
                   Expanded(
                     child: VersionSentryButtonWidget(
-                      /// Downloading already? Nothing to tap until it finishes
-                      /// and the label becomes Install.
-                      onTap: request.isBusy
-                          ? null
-                          : (request.isReadyToInstall
-                              ? request.onInstall
-                              : request.onUpdate),
-                      buttonText: request.isReadyToInstall ? 'Install' : 'Update',
+                      onTap: request.onUpdate,
+                      buttonText: 'Update',
                     ),
                   ),
                 ],

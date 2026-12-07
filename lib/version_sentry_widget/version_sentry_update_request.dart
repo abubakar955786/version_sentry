@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:version_sentry/auto_update/version_sentry_update_progress.dart';
 import 'package:version_sentry/version_sentry_info.dart';
 
 /// Which part of the semantic version moved.
@@ -18,18 +17,12 @@ enum VersionSentryUpdateType {
   patch,
 }
 
-/// Internal plumbing: what the built-in screens need in order to render.
-typedef VersionSentryUpdateBuilder = Widget Function(
-  BuildContext context,
-  VersionSentryUpdateRequest request,
-);
-
 /// Shows your own prompt for one update type.
 ///
 /// You own the presentation: push a route, open a bottom sheet, show a dialog,
 /// or render nothing at all. [request] carries the version pair, the release
-/// note and the `onUpdate` / `onInstall` / `onDismiss` callbacks, so a custom
-/// screen drives the same update flow the built-in ones do.
+/// note and the `onUpdate` / `onDismiss` callbacks, so a custom screen opens
+/// the store the same way the built-in ones do.
 typedef VersionSentryUpdateHandler = void Function(
   BuildContext context,
   VersionSentryUpdateRequest request,
@@ -43,60 +36,21 @@ class VersionSentryUpdateRequest {
   /// Installed vs store version, and the store URL.
   final VersionSentryInfo info;
 
-  /// The note to show, from `majorReleaseNote` or `minorReleaseNote`.
+  /// The note to show, from `majorReleaseNote`, `minorReleaseNote` or
+  /// `patchReleaseNote`.
   final String releaseNote;
 
-  /// Latest tick from the in-app update flow, or null if nothing is running.
-  final VersionSentryUpdateProgress? progress;
-
-  /// Starts the in-app download, or opens the store page.
+  /// Opens the Play Store or App Store page for this app.
   final Future<void> Function() onUpdate;
-
-  /// Installs a finished download and restarts the app.
-  final Future<void> Function() onInstall;
 
   /// Closes the prompt. A no-op for [VersionSentryUpdateType.major].
   final VoidCallback onDismiss;
-
-  /// Live status ticks, empty when auto update is off.
-  final Stream<VersionSentryUpdateProgress> progressStream;
 
   const VersionSentryUpdateRequest({
     required this.type,
     required this.info,
     required this.releaseNote,
-    required this.progress,
     required this.onUpdate,
-    required this.onInstall,
     required this.onDismiss,
-    this.progressStream = const Stream<VersionSentryUpdateProgress>.empty(),
   });
-
-  /// The same request carrying a newer progress tick.
-  VersionSentryUpdateRequest copyWith({VersionSentryUpdateProgress? progress}) {
-    return VersionSentryUpdateRequest(
-      type: type,
-      info: info,
-      releaseNote: releaseNote,
-      progress: progress ?? this.progress,
-      onUpdate: onUpdate,
-      onInstall: onInstall,
-      onDismiss: onDismiss,
-      progressStream: progressStream,
-    );
-  }
-
-  /// Whether a download or install is running, so the button should be dead.
-  bool get isBusy {
-    final status = progress?.status;
-    return status == VersionSentryUpdateStatus.pending ||
-        status == VersionSentryUpdateStatus.downloading ||
-        status == VersionSentryUpdateStatus.installing;
-  }
-
-  /// Whether the download finished and [onInstall] is the next step.
-  bool get isReadyToInstall => progress?.status.isReadyToInstall ?? false;
-
-  /// Download percentage, or null when indeterminate.
-  int? get percent => progress?.percent;
 }
