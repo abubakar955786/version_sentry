@@ -1,3 +1,13 @@
+## 2.0.0-beta.2
+
+### Breaking
+- **`minorUpdateReminder` is renamed `updateReminder`.** It throttles minor and patch prompts alike
+  (major updates still prompt on every launch), so the old name undersold it. Same default, 12 hours.
+- **`VersionSentryPatchUpdateSheet` is removed**, along with
+  `package:version_sentry/version_sentry_widget/patch_bottom_sheet.dart`. Patch updates now use the
+  same `VersionSentryUpdateSheet` as minor updates when `showPatchUpdate` is `true`; only the message
+  differs — `patchReleaseNote` instead of `minorReleaseNote`.
+
 ## 2.0.0-beta.1
 
 ### Added

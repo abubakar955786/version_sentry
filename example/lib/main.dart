@@ -52,7 +52,7 @@ class _MyHomePageState extends State<MyHomePage> {
   @override
   Widget build(BuildContext context) {
     /// Wraps the app and prompts on its own: major -> blocking full-screen,
-    /// minor -> bottom sheet, patch -> compact sheet, off by default.
+    /// minor and patch -> the same bottom sheet (patch is off by default).
     return VersionSentryWidget(
       autoUpdate: true,
 
@@ -60,7 +60,7 @@ class _MyHomePageState extends State<MyHomePage> {
       showMinorUpdate: true,
       showPatchUpdate: false,
 
-      minorUpdateReminder: const Duration(hours: 12),
+      updateReminder: const Duration(hours: 12), // Patch & minor update reminder
 
       /// One release note per update type, each with a built-in default. Pass
       /// them only to match your own tone. They replace the store's own notes,
@@ -95,7 +95,7 @@ class _MyHomePageState extends State<MyHomePage> {
       //   ),
       // ),
       ///
-      /// Minor: your own sheet. Still throttled by minorUpdateReminder, so it
+      /// Minor: your own sheet. Still throttled by updateReminder, so it
       /// fires at most once per interval — pass Duration.zero to be called on
       /// every launch and pace it yourself.
       // onMinorUpdate: (context, request) => showModalBottomSheet<void>(

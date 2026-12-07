@@ -8,7 +8,6 @@ import 'package:version_sentry/version_sentry.dart';
 import 'package:version_sentry/version_sentry_info.dart';
 import 'package:version_sentry/version_sentry_widget/bottom_sheet.dart';
 import 'package:version_sentry/version_sentry_widget/major_update_screen.dart';
-import 'package:version_sentry/version_sentry_widget/patch_bottom_sheet.dart';
 import 'package:version_sentry/version_sentry_widget/version_sentry_progress_builder.dart';
 import 'package:version_sentry/version_sentry_widget/version_sentry_update_request.dart';
 
@@ -20,7 +19,11 @@ import 'package:version_sentry/version_sentry_widget/version_sentry_update_reque
 /// |-------|--------------------------|-------------------|---------|------------------|
 /// | major | blocking full-screen     | [showMajorUpdate] | `true`  | [onMajorUpdate]  |
 /// | minor | dismissible bottom sheet | [showMinorUpdate] | `true`  | [onMinorUpdate]  |
-/// | patch | compact bottom sheet     | [showPatchUpdate] | `false` | [onPatchUpdate]  |
+/// | patch | dismissible bottom sheet | [showPatchUpdate] | `false` | [onPatchUpdate]  |
+///
+/// Minor and patch share the same sheet; only the message differs
+/// ([minorReleaseNote] vs [patchReleaseNote]), and both are throttled by
+/// [updateReminder].
 ///
 /// A release can move more than one number at once, in which case the largest
 /// wins: 1.0.0 -> 2.1.1 is one major update, not three prompts.
@@ -35,7 +38,7 @@ import 'package:version_sentry/version_sentry_widget/version_sentry_update_reque
 ///   showMajorUpdate: true,
 ///   showMinorUpdate: true,
 ///   showPatchUpdate: false,
-///   minorUpdateReminder: const Duration(hours: 12),
+///   updateReminder: const Duration(hours: 12), // Patch & minor update reminder
 ///   child: const MyApp(),
 /// )
 /// ```
@@ -55,7 +58,9 @@ class VersionSentryWidget extends StatefulWidget {
   /// Show the bottom sheet when the minor number moves.
   final bool showMinorUpdate;
 
-  /// Show the compact bottom sheet when only the patch number moves.
+  /// Show the bottom sheet when only the patch number moves.
+  ///
+  /// It is the same sheet as for minor updates, carrying [patchReleaseNote].
   ///
   /// Off by default: bug-fix releases rarely justify interrupting the user.
   final bool showPatchUpdate;
@@ -63,15 +68,15 @@ class VersionSentryWidget extends StatefulWidget {
   /// How long to wait before prompting again for a minor or patch update.
   ///
   /// Never applies to major updates, which prompt on every launch.
-  final Duration minorUpdateReminder;
+  final Duration updateReminder;
 
   /// The message shown on the major-update screen.
   final String majorReleaseNote;
 
-  /// The message shown on the minor-update sheet.
+  /// The message shown on the update sheet for a minor update.
   final String minorReleaseNote;
 
-  /// The message shown on the patch-update sheet.
+  /// The message shown on the update sheet for a patch update.
   ///
   /// Only ever seen when [showPatchUpdate] is on, or when [onPatchUpdate] reads
   /// `request.releaseNote`.
@@ -81,7 +86,7 @@ class VersionSentryWidget extends StatefulWidget {
   ///
   /// When set it is called on every launch that finds a major update, and
   /// [showMajorUpdate] is not consulted — the flag only gates the built-in
-  /// screen. Major updates are never throttled by [minorUpdateReminder].
+  /// screen. Major updates are never throttled by [updateReminder].
   ///
   /// Nothing is dismissed for you: a major update is meant to be mandatory, so
   /// `request.onDismiss` is a no-op for this type.
@@ -90,7 +95,7 @@ class VersionSentryWidget extends StatefulWidget {
   /// Shows your own minor-update UI instead of the built-in bottom sheet.
   ///
   /// When set it is called instead of the sheet, and [showMinorUpdate] is not
-  /// consulted. [minorUpdateReminder] still applies, so the handler fires at
+  /// consulted. [updateReminder] still applies, so the handler fires at
   /// most once per interval — pass `Duration.zero` to be called every launch.
   final VersionSentryUpdateHandler? onMinorUpdate;
 
@@ -98,7 +103,7 @@ class VersionSentryWidget extends StatefulWidget {
   ///
   /// When set it is called instead of the sheet, and [showPatchUpdate] is not
   /// consulted — so a handler reaches you even though patch prompts are off by
-  /// default. Throttled by [minorUpdateReminder], like minor updates.
+  /// default. Throttled by [updateReminder], like minor updates.
   final VersionSentryUpdateHandler? onPatchUpdate;
 
   const VersionSentryWidget({
@@ -108,7 +113,7 @@ class VersionSentryWidget extends StatefulWidget {
     this.showMajorUpdate = true,
     this.showMinorUpdate = true,
     this.showPatchUpdate = false,
-    this.minorUpdateReminder = const Duration(hours: 12),
+    this.updateReminder = const Duration(hours: 12),
     this.majorReleaseNote =
         'This update is required to keep using the app. Please update to the '
         'latest version to continue.',
@@ -210,16 +215,10 @@ class _VersionSentryWidgetState extends State<VersionSentryWidget> {
     switch (request.type) {
       case VersionSentryUpdateType.major:
         _showMajorScreen(request);
+      /// Minor and patch share one sheet; the request carries the right note.
       case VersionSentryUpdateType.minor:
-        _showSheet(
-          request,
-          (context, request) => VersionSentryUpdateSheet(request: request),
-        );
       case VersionSentryUpdateType.patch:
-        _showSheet(
-          request,
-          (context, request) => VersionSentryPatchUpdateSheet(request: request),
-        );
+        _showSheet(request);
     }
   }
 
@@ -264,11 +263,8 @@ class _VersionSentryWidgetState extends State<VersionSentryWidget> {
     );
   }
 
-  /// Opens [body] as the modal sheet, kept current by the progress stream.
-  void _showSheet(
-    VersionSentryUpdateRequest request,
-    VersionSentryUpdateBuilder body,
-  ) {
+  /// Opens the update sheet, kept current by the progress stream.
+  void _showSheet(VersionSentryUpdateRequest request) {
     showModalBottomSheet<void>(
       context: context,
       useSafeArea: true,
@@ -277,7 +273,7 @@ class _VersionSentryWidgetState extends State<VersionSentryWidget> {
       constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.6),
       builder: (_) => VersionSentryProgressBuilder(
         request: request,
-        builder: body,
+        builder: (context, request) => VersionSentryUpdateSheet(request: request),
       ),
     );
   }
@@ -321,7 +317,7 @@ class _VersionSentryWidgetState extends State<VersionSentryWidget> {
     final prefs = await SharedPreferences.getInstance();
     final last = prefs.getInt(_lastShownKey) ?? 0;
     final nextAllowed =
-        DateTime.fromMillisecondsSinceEpoch(last).add(widget.minorUpdateReminder);
+        DateTime.fromMillisecondsSinceEpoch(last).add(widget.updateReminder);
 
     return !nextAllowed.isAfter(DateTime.now());
   }

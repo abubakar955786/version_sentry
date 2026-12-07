@@ -62,8 +62,8 @@ Four layers, each usable on its own:
 4. **`lib/version_sentry_widget/`** — the drop-in UI. `VersionSentryWidget` renders `child` unchanged
    and, in a post-frame callback, runs the check and picks one prompt:
    - **major** → a pushed route holding the blocking `VersionSentryMajorUpdateScreen`
-   - **minor** → `showModalBottomSheet` holding `VersionSentryUpdateSheet`
-   - **patch** → the same sheet opener holding the lighter `VersionSentryPatchUpdateSheet`
+   - **minor** and **patch** → `showModalBottomSheet` holding the same `VersionSentryUpdateSheet`;
+     only the release note differs (`minorReleaseNote` / `patchReleaseNote`)
    - Both screens sit inside `VersionSentryProgressBuilder`, a `StreamBuilder` over
      `request.progressStream` that re-runs the build with `request.copyWith(progress: …)`.
    - `VersionSentryWidget` has no styling hooks — the screens read the host app's `Theme`, and the
@@ -72,7 +72,7 @@ Four layers, each usable on its own:
      `onMajorUpdate` / `onMinorUpdate` / `onPatchUpdate` instead: a handler is handed the
      `VersionSentryUpdateRequest` and replaces that type's built-in screen outright, so the
      `show*` flag for it no longer applies — the flags gate only the built-in screens. The
-     largest-bump rule and `minorUpdateReminder` still apply to handlers (major excepted).
+     largest-bump rule and `updateReminder` still apply to handlers (major excepted).
 
 ### Things worth knowing before editing
 
@@ -97,7 +97,7 @@ Four layers, each usable on its own:
   rather than falling through to a smaller type.
 - **Reminder throttling** lives in `VersionSentryWidget`, not in `VersionSentry`: a single
   `SharedPreferences` int key `version_sentry_current_date_time` holds the last-shown timestamp, gated
-  by `minorUpdateReminder`. Major updates deliberately ignore this gate.
+  by `updateReminder`. Major updates deliberately ignore this gate.
 - **The library file exports nothing.** `lib/version_sentry.dart` declares `library version_sentry` and
   only defines the `VersionSentry` class, so consumers import deep paths
   (`package:version_sentry/version_sentry_info.dart`,
@@ -112,7 +112,7 @@ Four layers, each usable on its own:
   `VersionSentryInfo.releaseNotes` still carries the scraped notes for programmatic use.
 - **Tests cover only what runs without a device:** `VersionSentryInfo` serialization and update-type
   precedence, the status/percentage model, `VersionSentryButtonWidget` and
-  `VersionSentryPatchUpdateSheet`. The widget's own handler/flag routing isn't covered — it sits
+  `VersionSentryUpdateSheet`. The widget's own handler/flag routing isn't covered — it sits
   behind `VersionSentry.versionSentryInfo()`, which throws on the host VM.
   `VersionSentry.versionSentryInfo()` throws on the host VM (neither Android nor iOS) and the method
   channels aren't registered there, so neither can be unit-tested as written — verify on a device.

@@ -59,11 +59,11 @@ number wins, and you get one prompt, never three.
 |-------------|-------------------------------------------|-------------------|---------|
 | **major**   | Blocking full-screen, cannot be dismissed | `showMajorUpdate` | `true`  |
 | **minor**   | Dismissible bottom sheet                  | `showMinorUpdate` | `true`  |
-| **patch**   | Compact bottom sheet, off by default      | `showPatchUpdate` | `false` |
+| **patch**   | Same bottom sheet, off by default         | `showPatchUpdate` | `false` |
 
 Patch updates are silent by default — a bug-fix release rarely justifies interrupting someone. Turn
-`showPatchUpdate: true` on to get the patch sheet, which is a deliberately lighter prompt than the
-minor one: the title and version pair sit on a single row, and dismissing is a plain `Later` button.
+`showPatchUpdate: true` on to get the same bottom sheet minor updates use, carrying
+`patchReleaseNote` instead of `minorReleaseNote`. `updateReminder` throttles both.
 
 Setting a flag to `false` means **no prompt for that update type**, not "fall back to a smaller one".
 A major update with `showMajorUpdate: false` shows nothing.
@@ -94,7 +94,7 @@ class MyHomePage extends StatelessWidget {
       showMinorUpdate: true,
       showPatchUpdate: false,
 
-      minorUpdateReminder: const Duration(hours: 12),
+      updateReminder: const Duration(hours: 12), // Patch & minor update reminder
 
       child: Scaffold(
         appBar: AppBar(title: const Text('Version Sentry')),
@@ -114,10 +114,10 @@ That's the whole widget API. Every parameter is optional except `child`:
 | `showMajorUpdate`         | `true`     | Blocking full-screen prompt                              |
 | `showMinorUpdate`         | `true`     | Dismissible bottom sheet                                 |
 | `showPatchUpdate`         | `false`    | Same sheet, for patch releases                           |
-| `minorUpdateReminder`     | `12 hours` | Throttle for minor and patch prompts only                |
+| `updateReminder`          | `12 hours` | Throttle for minor and patch prompts only                |
 | `majorReleaseNote`        | built-in   | Message on the major-update screen                       |
-| `minorReleaseNote`        | built-in   | Message on the minor-update sheet                        |
-| `patchReleaseNote`        | built-in   | Message on the patch-update sheet                        |
+| `minorReleaseNote`        | built-in   | Message on the sheet for a minor update                  |
+| `patchReleaseNote`        | built-in   | Message on the sheet for a patch update                  |
 | `onMajorUpdate`           | `null`     | Your own major prompt, instead of the built-in screen    |
 | `onMinorUpdate`           | `null`     | Your own minor prompt, instead of the built-in sheet     |
 | `onPatchUpdate`           | `null`     | Your own patch prompt, instead of the built-in sheet     |
@@ -217,7 +217,7 @@ The full matrix, per update type:
 | `null`   | `false` | Nothing is shown                  |
 
 Two rules carry over unchanged: the largest moved number still wins, so a 1.0.0 -> 2.1.1 release
-calls `onMajorUpdate` only; and `minorUpdateReminder` still throttles minor and patch handlers, so
+calls `onMajorUpdate` only; and `updateReminder` still throttles minor and patch handlers, so
 yours fires at most once per interval. Pass `Duration.zero` to be called on every launch. Major
 handlers are never throttled.
 
@@ -345,7 +345,7 @@ void main() async {
 
 ## The reminder interval
 
-`minorUpdateReminder` (default 12 hours) throttles **minor and patch prompts only**, using a single
+`updateReminder` (default 12 hours) throttles **minor and patch prompts only**, using a single
 `SharedPreferences` timestamp. Major updates are mandatory, so they prompt on every launch regardless.
 
 It applies to `onMinorUpdate` and `onPatchUpdate` handlers as well, so a custom prompt is throttled
