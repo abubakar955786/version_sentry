@@ -43,9 +43,9 @@ class _MyHomePageState extends State<MyHomePage> {
     super.initState();
     _load();
 
-    /// The built-in screens only open the store. For an in-app download on
-    /// Android, listen here and handle the progress however you need — no UI
-    /// required. Subscribe before calling start(), or you'll miss early ticks.
+    /// With autoUpdate: true the widget downloads and installs in the
+    /// background on its own. Listening here is optional — it only shows the
+    /// details below. Subscribe before start(), or you'll miss early ticks.
     _progressSubscription = VersionSentryAutoUpdate.progress.listen((progress) {
       debugPrint(progress.status.name); // pending, downloading, downloaded, installing, installed…
       debugPrint('${progress.percent}'); // 0–100, or null while indeterminate
@@ -53,9 +53,10 @@ class _MyHomePageState extends State<MyHomePage> {
 
       if (mounted) setState(() => _progress = progress);
 
-      if (progress.status.isReadyToInstall) {
-        VersionSentryAutoUpdate.completeInstall(); // installs and restarts the app
-      }
+      /// Driving it yourself with autoUpdate: false? Install here:
+      // if (progress.status.isReadyToInstall) {
+      //   VersionSentryAutoUpdate.completeInstall(); // installs and restarts the app
+      // }
     });
   }
 
@@ -111,6 +112,8 @@ class _MyHomePageState extends State<MyHomePage> {
     /// Wraps the app and prompts on its own: major -> blocking full-screen,
     /// minor and patch -> the same bottom sheet (patch is off by default).
     return VersionSentryWidget(
+      autoUpdate: true, // Android only: download & install in background, no UI. Ignored on iOS
+
       showMajorUpdate: true,
       showMinorUpdate: true,
       showPatchUpdate: false,

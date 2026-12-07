@@ -2,8 +2,9 @@ Version Sentry
 ================
 
 A Flutter package to help apps stay up-to-date by fetching the latest version from the Play Store
-(Android) or App Store (iOS) and prompting the user to update. Tapping **Update** opens the store page;
-on Android you can also download and install the update inside your app with `VersionSentryAutoUpdate`.
+(Android) or App Store (iOS) and prompting the user to update. On Android it can download and install
+the update in the background instead (`autoUpdate`, on by default); otherwise tapping **Update** opens
+the store page.
 
 ## 📱 Screenshots
 
@@ -88,6 +89,8 @@ class MyHomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return VersionSentryWidget(
+      autoUpdate: true, // Android only: download & install in background, no UI. Ignored on iOS
+
       showMajorUpdate: true,
       showMinorUpdate: true,
       showPatchUpdate: false,
@@ -108,6 +111,7 @@ That's the whole widget API. Every parameter is optional except `child`:
 | Parameter                 | Default    | Purpose                                                  |
 |---------------------------|------------|----------------------------------------------------------|
 | `child`                   | required   | Your app. Rendered unchanged, with prompts over it       |
+| `autoUpdate`              | `true`     | **Android only.** Download + install in background, no UI. Ignored on iOS |
 | `showMajorUpdate`         | `true`     | Blocking full-screen prompt                              |
 | `showMinorUpdate`         | `true`     | Dismissible bottom sheet                                 |
 | `showPatchUpdate`         | `false`    | Same sheet, for patch releases                           |
@@ -199,9 +203,16 @@ handlers are never throttled.
 
 ## Auto update (Android)
 
-The built-in screens always send the user to the store. To download the new version **inside your
-app** instead, drive `VersionSentryAutoUpdate` yourself — no UI is required: listen to its progress
-stream (in `initState`, for example) and react however you need.
+> **Android only.** `autoUpdate` has no effect on iOS — Apple provides no API for an app to install its
+> own update. On iOS the prompts always show and **Update** opens the App Store.
+
+With `autoUpdate: true` — the default — `VersionSentryWidget` asks Play for an update at launch. If
+there is one, it is **downloaded in the background and installed as soon as the download finishes**
+(the app restarts into the new version). Version Sentry shows no UI for this, and none of the prompts
+appear.
+
+If Play has no update to offer, or the user declines Play's dialog, the normal prompts show instead
+and **Update** opens the store page. Set `autoUpdate: false` to always use the prompts.
 
 It uses Google Play's official in-app update API, so it stays within Play policy.
 
@@ -216,12 +227,14 @@ It uses Google Play's official in-app update API, so it stays within Play policy
 - **Android 5.0 (API 21) or higher.**
 - **Play shows its own confirmation dialog** before downloading. A completely silent update is not
   possible, by design.
+- **The install restarts the app** without asking, the moment the download finishes.
 - `start()` returns `false` if the in-app flow can't start; open `info.storeUrl` yourself in that case.
 
 ### Driving it yourself
 
 `VersionSentryAutoUpdate` is a standalone API that reports the status and percentage, and installs on
-demand. Subscribe in `initState` and cancel the subscription in `dispose`:
+demand. Use it with `autoUpdate: false` to run the flow yourself, or just listen to `progress` to
+observe the widget's background update. Subscribe in `initState` and cancel in `dispose`:
 
 ```dart
 import 'package:version_sentry/auto_update/version_sentry_auto_update.dart';
@@ -331,7 +344,7 @@ Features
 2. Provides information about the current version, store version, and update requirements
 3. Looks the app up in the device's own storefront and language, taken from the OS locale
 4. Separate prompts for major, minor and patch updates, each individually switchable
-5. Update button opens the Play Store or App Store
-6. Optional in-app download and install on Android via `VersionSentryAutoUpdate`, with live status and
+5. Background download and install on Android (`autoUpdate`), with no UI
+6. Update button opens the Play Store or App Store; `VersionSentryAutoUpdate` exposes live status and
    download percentage
 7. Built-in screens that follow your app's `Theme`, with overridable release notes

@@ -1,3 +1,12 @@
+## 2.0.0-beta.6
+
+### Added / Changed
+- **`autoUpdate` is back on `VersionSentryWidget` (default `true`), updating in the background
+  with no UI.** On Android, when Play has an update the widget downloads it and installs it as soon
+  as the download finishes, showing none of its prompts. If Play has no update or the user declines
+  Play's dialog, the prompts show as before. Listen to `VersionSentryAutoUpdate.progress` if you
+  want to show progress yourself.
+
 ## 2.0.0-beta.5
 
 ### Breaking

@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:version_sentry/auto_update/version_sentry_auto_update.dart';
+import 'package:version_sentry/auto_update/version_sentry_update_progress.dart';
 import 'package:version_sentry/version_sentry.dart';
 import 'package:version_sentry/version_sentry_info.dart';
 import 'package:version_sentry/version_sentry_widget/bottom_sheet.dart';
@@ -35,8 +39,11 @@ typedef VersionSentryUpdateHandler = void Function(
 /// A release can move more than one number at once, in which case the largest
 /// wins: 1.0.0 -> 2.1.1 is one major update, not three prompts.
 ///
-/// Tapping Update on a built-in screen opens the Play Store or App Store page.
-/// For an in-app download on Android, drive `VersionSentryAutoUpdate` yourself.
+/// On Android with [autoUpdate] on (the default), an update Play offers is
+/// downloaded in the background and installed as soon as it finishes, with no
+/// prompt from this package. Otherwise — iOS, `autoUpdate: false`, or a build
+/// Play won't update — the prompts below show, and tapping Update opens the
+/// Play Store or App Store page.
 ///
 /// Pass a handler to show your own UI for that type. A handler takes over
 /// outright — the built-in screen isn't shown, and the `show*` flag for that
@@ -44,6 +51,7 @@ typedef VersionSentryUpdateHandler = void Function(
 ///
 /// ```dart
 /// VersionSentryWidget(
+///   autoUpdate: true, // Android: download and install in the background
 ///   showMajorUpdate: true,
 ///   showMinorUpdate: true,
 ///   showPatchUpdate: false,
@@ -54,6 +62,18 @@ typedef VersionSentryUpdateHandler = void Function(
 class VersionSentryWidget extends StatefulWidget {
   /// The app this widget wraps. Rendered unchanged, with prompts shown over it.
   final Widget child;
+
+  /// Download and install the update in the background on Android.
+  ///
+  /// When Play has an update for this app, it is downloaded with Play's
+  /// in-app update API and installed as soon as the download finishes, which
+  /// restarts the app. This package shows no UI for it — Play still shows its
+  /// own confirmation dialog before downloading, which can't be skipped.
+  ///
+  /// If Play has no update (always the case for builds not installed from
+  /// Play) or the user declines Play's dialog, the normal prompts show
+  /// instead. Ignored on iOS, where Apple provides no such API.
+  final bool autoUpdate;
 
   /// Show the blocking full-screen prompt when the major number moves.
   final bool showMajorUpdate;
@@ -108,6 +128,7 @@ class VersionSentryWidget extends StatefulWidget {
   const VersionSentryWidget({
     super.key,
     required this.child,
+    this.autoUpdate = true,
     this.showMajorUpdate = true,
     this.showMinorUpdate = true,
     this.showPatchUpdate = false,
@@ -133,6 +154,8 @@ class VersionSentryWidget extends StatefulWidget {
 class _VersionSentryWidgetState extends State<VersionSentryWidget> {
   static const String _lastShownKey = 'version_sentry_current_date_time';
 
+  StreamSubscription<VersionSentryUpdateProgress>? _autoUpdateSubscription;
+
   @override
   void initState() {
     super.initState();
@@ -147,7 +170,20 @@ class _VersionSentryWidgetState extends State<VersionSentryWidget> {
       (defaultTargetPlatform == TargetPlatform.android ||
           defaultTargetPlatform == TargetPlatform.iOS);
 
+  @override
+  void dispose() {
+    _autoUpdateSubscription?.cancel();
+    super.dispose();
+  }
+
   Future<void> _check() async {
+    /// Android: let Play download and install in the background. Only when
+    /// that can't run do the prompts below take over.
+    if (widget.autoUpdate && VersionSentryAutoUpdate.isSupported) {
+      if (await _startBackgroundUpdate()) return;
+      if (!mounted) return;
+    }
+
     final info = await VersionSentry.versionSentryInfo();
 
     if (!mounted || info == null || !info.needsUpdate) return;
@@ -172,6 +208,38 @@ class _VersionSentryWidgetState extends State<VersionSentryWidget> {
     if (!mounted) return;
 
     _present(_requestFor(info, type));
+  }
+
+  /// Starts Play's flexible update and installs once the download finishes.
+  ///
+  /// Returns false when Play has nothing to offer or the user declined, so the
+  /// caller falls back to the prompts.
+  Future<bool> _startBackgroundUpdate() async {
+    if (!await VersionSentryAutoUpdate.isUpdateAvailable()) return false;
+    if (!mounted) return false;
+
+    /// Subscribe before starting so no tick is missed.
+    _autoUpdateSubscription = VersionSentryAutoUpdate.progress.listen((progress) {
+      final status = progress.status;
+
+      if (status.isReadyToInstall) {
+        VersionSentryAutoUpdate.completeInstall(); // installs and restarts
+      }
+      if (status == VersionSentryUpdateStatus.installed ||
+          status == VersionSentryUpdateStatus.failed ||
+          status == VersionSentryUpdateStatus.canceled) {
+        _autoUpdateSubscription?.cancel();
+        _autoUpdateSubscription = null;
+      }
+    });
+
+    final started = await VersionSentryAutoUpdate.start();
+    if (!started) {
+      await _autoUpdateSubscription?.cancel();
+      _autoUpdateSubscription = null;
+      debugPrint('VersionSentry: background update not started, showing prompts');
+    }
+    return started;
   }
 
   /// The largest moved number wins. A smaller bump never shows in its place —

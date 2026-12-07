@@ -64,9 +64,11 @@ Four layers, each usable on its own:
    - **major** → a pushed route holding the blocking `VersionSentryMajorUpdateScreen`
    - **minor** and **patch** → `showModalBottomSheet` holding the same `VersionSentryUpdateSheet`;
      only the release note differs (`minorReleaseNote` / `patchReleaseNote`)
-   - Update on either screen always opens the store page (`_openStore`). The widget does not use
-     layer 3 and shows no download progress — that was removed on purpose; apps wanting an in-app
-     download listen to `VersionSentryAutoUpdate.progress` themselves.
+   - With `autoUpdate` (default true) on Android, `_check` first runs `_startBackgroundUpdate`: if
+     Play has an update it starts the flexible flow, calls `completeInstall()` on `downloaded`, and
+     shows **no** prompt. Only if that doesn't start do the prompts run. There is deliberately no
+     progress UI in the package; apps listen to `VersionSentryAutoUpdate.progress` themselves.
+   - Update on either screen always opens the store page (`_openStore`).
    - `VersionSentryWidget` has no styling hooks — the screens read the host app's `Theme`, and the
      two release-note strings are the only text knobs. Resist re-adding per-colour/per-style
      parameters; that was tried and cut back on purpose. Customisation goes through
@@ -83,8 +85,8 @@ Four layers, each usable on its own:
   test coverage for them.
 - **Two independent sources of truth.** Layers 1–2 scrape the store version; Play's in-app update API
   (layer 3) decides availability itself and ignores the scraped value. They can disagree while a
-  release rolls out. `VersionSentryWidget` uses only the scrape; Play is consulted only by apps that
-  call `VersionSentryAutoUpdate` directly.
+  release rolls out. `VersionSentryWidget` asks Play first when `autoUpdate` is on, and uses the
+  scrape to decide which prompt to show when Play's flow doesn't start.
 - **The in-app update flow cannot be tested from this repo.** Play only serves updates to builds
   installed from Google Play, compared against the version live on Play. A local `flutter run` build
   always reports no update available; it needs internal app sharing or an internal testing track.
