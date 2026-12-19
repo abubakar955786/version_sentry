@@ -10,7 +10,7 @@ the update in the background instead (`androidBackgroundUpdate`, on by default);
 
 | Minor Update | Major Update | Android Background Update |
 |----------------------|--------------|---------------------------|
-| ![minor_update](https://raw.githubusercontent.com/abubakar955786/version_sentry/main/screenshots/minor_update.png) | ![major_update](https://raw.githubusercontent.com/abubakar955786/version_sentry/main/screenshots/major_update.png) | ![android_background_update](https://raw.githubusercontent.com/abubakar955786/version_sentry/main/screenshots/android_background_update.png) |
+| ![minor_update](https://raw.githubusercontent.com/abubakar955786/version_sentry/main/screenshots/minor_update.png) | ![major_update](https://raw.githubusercontent.com/abubakar955786/version_sentry/main/screenshots/major_update.png) | ![android_background_update](https://raw.githubusercontent.com/abubakar955786/version_sentry/dev/screenshots/android_background_update.png) |
 
 -----
 
