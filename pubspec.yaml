@@ -1,10 +1,11 @@
 name: version_sentry
 description: "A Flutter package to help apps stay up-to-date by fetching the latest version from the Play Store (Android) or App Store (iOS)"
-version: 2.0.2
+version: 2.0.3-beta.1
 repository: https://github.com/abubakar955786/version_sentry.git
 
 environment:
-  # Floor set by dependencies: material_ui 1.14 needs Dart 3.13 / Flutter 3.47.
+  # Floor set by dependencies: material_ui 1.13 needs Dart 3.13 / Flutter 3.47 (built-in Kotlin on
+  # Android needs Flutter 3.44, package_info_plus 10 needs 3.38.1).
   sdk: ">=3.13.0 <4.0.0"
   flutter: ">=3.47.0"
 
@@ -18,7 +19,9 @@ dependencies:
   package_info_plus: ^10.2.2
   shared_preferences: ^2.5.6
   url_launcher: ^6.3.3
-  material_ui: ^1.14.0
+  # ^1.13.0, not ^1.14.0: 1.14's LoadingIndicator clashes with syncfusion_flutter_charts, and the
+  # plugin uses nothing added in 1.14.
+  material_ui: ^1.13.0
 
 dev_dependencies:
   flutter_test:

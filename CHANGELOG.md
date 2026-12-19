@@ -1,3 +1,19 @@
+## 2.0.3-beta.1
+
+### Android
+- Fixes the `:version_sentry:checkDebugAarMetadata` build failure with `package_info_plus` 10:
+  the plugin now compiles against Android API 36 (`compileSdk 36`). `minSdk` stays 21.
+- Migrates to built-in Kotlin. The plugin no longer applies the Kotlin Gradle Plugin, so Flutter no
+  longer warns that `version_sentry` applies KGP. Works with `android.builtInKotlin` on or off.
+- Targets Java 17 instead of Java 8, removing the "source/target value 8 is obsolete" warnings.
+- Sets the `namespace` unconditionally, as AGP 9 requires.
+- The example app now builds with AGP 9.3 and Gradle 9.5.
+
+### Dependencies
+- Loosens `material_ui` to `^1.13.0`, so apps that also use `syncfusion_flutter_charts` (which
+  clashes with `LoadingIndicator`, added in 1.14) no longer need a `dependency_overrides`. The
+  minimum SDK is unchanged: Dart 3.13 / Flutter 3.47.
+
 ## 2.0.2
 
 - Declared iOS as a supported platform, so pub.dev lists both Android and iOS. iOS stays Dart-only

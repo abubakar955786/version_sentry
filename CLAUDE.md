@@ -16,8 +16,17 @@ that list. There is deliberately **no iOS native code**: Apple provides no API f
 its own update, and guideline 2.5.2 forbids it, so iOS always falls back to opening the store page.
 
 **Minimum toolchain: Dart 3.13 / Flutter 3.47** (`environment:` in `pubspec.yaml`). The floor is set
-by dependencies, not by the plugin's own code: `material_ui` 1.14 needs Flutter 3.47 and
-`package_info_plus` 10 needs 3.38.1. Raise it whenever a dependency bump raises theirs.
+by dependencies, not by the plugin's own code: `material_ui` 1.13 needs Flutter 3.47, built-in
+Kotlin needs 3.44 and `package_info_plus` 10 needs 3.38.1. Raise it whenever a dependency bump raises
+theirs. `material_ui` is deliberately `^1.13.0`, not `^1.14.0`: 1.14's `LoadingIndicator` clashes
+with `syncfusion_flutter_charts`, so don't use 1.14-only API without weighing that.
+
+**Android build (since 2.0.3):** `android/build.gradle` uses AGP 9 built-in Kotlin — it must not
+apply `kotlin-android` or put KGP on the classpath (Flutter warns about plugins that do). Kotlin
+settings go in the top-level `kotlin { compilerOptions { ... } }` block. `compileSdk` is 36 because
+`package_info_plus` 10 requires it (`checkDebugAarMetadata` fails below that); Java/JVM target 17;
+`minSdkVersion 21`. The example app is on AGP 9.3.1 / Gradle 9.5.0 with `android.builtInKotlin=true`;
+Flutter's own app template ships `builtInKotlin=false`, so check both modes after Gradle changes.
 
 ## Commands
 
