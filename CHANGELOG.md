@@ -1,3 +1,10 @@
+## 2.0.1
+
+### Docs
+- Shorter README: features, usage, when each prompt shows, custom UI and programmatic checks, with
+  the Android background update section last.
+- Updated the Android background update screenshot.
+
 ## 2.0.0
 
 First stable 2.x release. It rolls up every 2.0.0 beta below. Coming from 1.x, this is what changed.
