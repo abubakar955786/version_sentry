@@ -155,9 +155,11 @@ Four layers, each usable on its own:
 Bump `version:` in `pubspec.yaml` and add a `CHANGELOG.md` entry in the same change — pub.dev scoring
 depends on both. README screenshots are served from raw GitHub URLs on `main`, so images must be
 committed before a release. Work happens on `dev` and is merged into `main` for each stable
-release; a screenshot needed sooner has to be committed to `main` on its own. Never delete or rename a file under
-`screenshots/` on `main`: every published version's README keeps pointing at it. That is why
-`patch_update.png` stays even though the README now shows `minor_update.png`.
+release; a screenshot needed sooner has to be committed to `main` on its own. Every published
+version's README keeps pointing at `main`, so deleting or renaming a screenshot breaks images on
+older pub.dev pages. That trade-off was accepted after 2.0.0: `patch_update.png` and
+`screenshot.png` were removed, so 1.x and beta pages show broken images. Ask before removing
+another.
 
 2.0.0 is stable (released from `main` after merging `dev`). Betas used `2.0.0-beta.N`, which pub.dev
 never treats as `latest`. Release flow: `flutter analyze && flutter test`,
