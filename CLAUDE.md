@@ -14,6 +14,10 @@ platform only. There is deliberately **no iOS platform code**: Apple provides no
 install its own update, and guideline 2.5.2 forbids it, so iOS always falls back to opening the store
 page.
 
+**Minimum toolchain: Dart 3.13 / Flutter 3.47** (`environment:` in `pubspec.yaml`). The floor is set
+by dependencies, not by the plugin's own code: `material_ui` 1.14 needs Flutter 3.47 and
+`package_info_plus` 10 needs 3.38.1. Raise it whenever a dependency bump raises theirs.
+
 ## Commands
 
 Run from the repo root for the plugin, and from `example/` for the demo app.
@@ -24,6 +28,7 @@ flutter analyze                      # lint (flutter_lints via analysis_options.
 flutter test                         # Dart/widget tests
 flutter test test/version_sentry_test.dart --plain-name 'test name'   # single test
 flutter pub publish --dry-run        # pre-publish validation
+flutter pub outdated                 # material_color_utilities / test_api are pinned by the SDK
 
 cd example && flutter build apk --debug   # the only thing that compiles the Kotlin
 cd example && flutter run                 # drive the plugin on a real device
@@ -32,7 +37,8 @@ cd example && flutter run                 # drive the plugin on a real device
 `flutter analyze` and `flutter test` never touch `android/`. **The Kotlin only compiles during an
 Android build**, so run `flutter build apk --debug` in `example/` after touching
 `android/src/main/kotlin/`. That build needs network access for the Gradle distribution, the Android
-Gradle Plugin and the Play library.
+Gradle Plugin and the Play library. Both `analysis_options.yaml` files exclude `build/**` and the
+platform folders, so the analyzer covers Dart sources only.
 
 Store lookups only work on Android/iOS — `VersionSentry.versionSentryInfo` throws on other platforms,
 and `VersionSentryWidget` checks `defaultTargetPlatform` before doing anything. Use a device or
@@ -64,10 +70,19 @@ Four layers, each usable on its own:
    - **major** → a pushed route holding the blocking `VersionSentryMajorUpdateScreen`
    - **minor** and **patch** → `showModalBottomSheet` holding the same `VersionSentryUpdateSheet`;
      only the release note differs (`minorReleaseNote` / `patchReleaseNote`)
-   - With `autoUpdate` (default true) on Android, `_check` first runs `_startBackgroundUpdate`: if
-     Play has an update it starts the flexible flow, calls `completeInstall()` on `downloaded`, and
-     shows **no** prompt. Only if that doesn't start do the prompts run. There is deliberately no
-     progress UI in the package; apps listen to `VersionSentryAutoUpdate.progress` themselves.
+   - **One popup per launch.** `_check` runs the store scrape and (with `androidBackgroundUpdate`
+     on Android) Play's `isUpdateAvailable()` in parallel, then picks in order: (1) **major**, if
+     `onMajorUpdate` is set or `showMajorUpdate` is on — it wins even over the background update;
+     (2) **Android background update**, if Play has one — `_startBackgroundUpdate` starts the
+     flexible flow (Play shows its own dialog) and calls `completeInstall()` on `downloaded`;
+     (3) **minor / patch**. Once Play reports an update, step 3 never runs, even if
+     `androidBackgroundUpdateReminder` throttles Play's dialog or the user declines it. That is
+     deliberate, so two update popups never stack. A major that isn't shown falls through to step 2,
+     never to step 3. There is deliberately no progress UI in the package; apps listen to
+     `VersionSentryAutoUpdate.progress` themselves.
+   - The README's **When each prompt shows** section spells out every case of this order (step
+     table, per-platform case tables, reminders, buttons). It is the user-facing contract for
+     `_check`: update it in the same change whenever the order, the flags or the reminders change.
    - Update on either screen always opens the store page (`_openStore`).
    - `VersionSentryWidget` has no styling hooks — the screens read the host app's `Theme`, and the
      two release-note strings are the only text knobs. Resist re-adding per-colour/per-style
@@ -75,7 +90,7 @@ Four layers, each usable on its own:
      `onMajorUpdate` / `onMinorUpdate` / `onPatchUpdate` instead: a handler is handed the
      `VersionSentryInfo` (not the request) and replaces that type's built-in screen outright, so the
      `show*` flag for it no longer applies — the flags gate only the built-in screens. The
-     largest-bump rule and `updateReminder` still apply to handlers (major excepted).
+     largest-bump rule and the minor/patch reminders still apply to handlers (major excepted).
 
 ### Things worth knowing before editing
 
@@ -85,8 +100,8 @@ Four layers, each usable on its own:
   test coverage for them.
 - **Two independent sources of truth.** Layers 1–2 scrape the store version; Play's in-app update API
   (layer 3) decides availability itself and ignores the scraped value. They can disagree while a
-  release rolls out. `VersionSentryWidget` asks Play first when `autoUpdate` is on, and uses the
-  scrape to decide which prompt to show when Play's flow doesn't start.
+  release rolls out. `VersionSentryWidget` uses the scrape only to spot a major update (which
+  beats Play) and to pick the minor/patch prompt when Play has no update.
 - **The in-app update flow cannot be tested from this repo.** Play only serves updates to builds
   installed from Google Play, compared against the version live on Play. A local `flutter run` build
   always reports no update available; it needs internal app sharing or an internal testing track.
@@ -97,9 +112,15 @@ Four layers, each usable on its own:
   each a direct component comparison, so a 1.0.0 → 2.1.1 bump sets all three. `_resolveType()` in the
   widget takes the largest and returns, so exactly one prompt shows; a disabled flag means no prompt
   rather than falling through to a smaller type.
-- **Reminder throttling** lives in `VersionSentryWidget`, not in `VersionSentry`: a single
-  `SharedPreferences` int key `version_sentry_current_date_time` holds the last-shown timestamp, gated
-  by `updateReminder`. Major updates deliberately ignore this gate.
+- **Reminder throttling** lives in `VersionSentryWidget`, not in `VersionSentry`. Each throttled
+  prompt has its own `SharedPreferences` int key holding its last-shown timestamp, gated by its own
+  duration: `version_sentry_minor_last_shown` (`minorUpdateReminder`),
+  `version_sentry_patch_last_shown` (`patchUpdateReminder`) and
+  `version_sentry_android_background_last_shown` (`androidBackgroundUpdateReminder`). Major updates
+  deliberately have no reminder. The pre-beta.7 key `version_sentry_current_date_time` is no longer
+  read.
+- **Naming:** the widget parameter is `androidBackgroundUpdate` (renamed from `autoUpdate` in
+  2.0.0-beta.7). The layer-3 class kept its name, `VersionSentryAutoUpdate`.
 - **The library file exports nothing.** `lib/version_sentry.dart` declares `library version_sentry` and
   only defines the `VersionSentry` class, so consumers import deep paths
   (`package:version_sentry/version_sentry_info.dart`,
@@ -118,11 +139,28 @@ Four layers, each usable on its own:
   behind `VersionSentry.versionSentryInfo()`, which throws on the host VM.
   `VersionSentry.versionSentryInfo()` throws on the host VM (neither Android nor iOS) and the method
   channels aren't registered there, so neither can be unit-tested as written — verify on a device.
-- **Build artifacts are committed** (14 files under `build/ios/XCBuildData/` and `.dart_tool/`) and
-  there is no root `.gitignore`, so builds leave untracked noise. Stage files explicitly.
+- **Material imports are mid-migration.** Since Flutter 3.47, `package:flutter/material.dart` and
+  `package:flutter/cupertino.dart` are deprecated in favour of the `material_ui` / `cupertino_ui`
+  packages. Only `version_sentry_widget.dart` imports `package:material_ui/material_ui.dart` so far;
+  the other screens, `network_manager.dart`, `version_sentry.dart`, the tests and the example still
+  use the framework imports, which `flutter analyze` reports as `deprecated_member_use` infos.
+  `cupertino_ui` is not a dependency yet: add it before switching any cupertino import.
+- **Build artifacts are committed** (23 files under `build/` and `.dart_tool/`, plus
+  `.flutter-plugins-dependencies`) and there is no root `.gitignore`, so builds leave untracked
+  noise and `flutter clean` shows them all as deleted. Stage files explicitly.
 
 ## Publishing
 
 Bump `version:` in `pubspec.yaml` and add a `CHANGELOG.md` entry in the same change — pub.dev scoring
 depends on both. README screenshots are served from raw GitHub URLs on `main`, so images must be
-committed before a release.
+committed before a release. `dev` (where the 2.0 betas live) has not been merged into `main`, so a new
+screenshot has to be committed to `main` on its own. Never delete or rename a file under
+`screenshots/` on `main`: every published version's README keeps pointing at it. That is why
+`patch_update.png` stays even though the README now shows `minor_update.png`.
+
+2.0.0 is in prerelease: versions are `2.0.0-beta.N`, and pub.dev keeps `latest` on 1.4.0 until a
+stable 2.x ships, so betas only reach users who opt in with `^2.0.0-beta.N`. Release flow:
+`flutter analyze && flutter test`, `flutter pub publish --dry-run`, then `flutter pub publish`
+(asks for confirmation; `--force` skips it). A published version can't be overwritten or deleted,
+only retracted within 7 days, so check the version number first. Commit and push to `main` around
+the release so the README's screenshot links resolve.

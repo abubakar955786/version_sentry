@@ -1,3 +1,28 @@
+## 2.0.0-beta.7
+
+### Breaking
+- **`autoUpdate` is renamed `androidBackgroundUpdate`** on `VersionSentryWidget`, so it's clear the
+  option is Android-only and runs in the background. Same default (`true`).
+- **`updateReminder` is split into three reminders**, each with its own stored timestamp and a
+  12-hour default: `minorUpdateReminder`, `patchUpdateReminder` and
+  `androidBackgroundUpdateReminder` (how long before Play's update dialog shows again).
+
+### Changed
+- **Only one popup per launch.** The widget now checks the store and Play together and picks in this
+  order: a major update when it is shown (`onMajorUpdate` set or `showMajorUpdate` on), even with
+  `androidBackgroundUpdate` on, since a major update can't be skipped; then Play's background update;
+  then the minor / patch prompt.
+- While Play offers an update, minor and patch prompts no longer show after the user declines Play's
+  dialog, or while `androidBackgroundUpdateReminder` holds it back. They still show when Play has no
+  update for the build (for example, builds not installed from Play).
+- A major update that isn't shown (`showMajorUpdate: false`, no `onMajorUpdate`) now falls back to
+  Play's background update when one is available.
+
+### Docs
+- Added an Android background update screenshot to the README.
+- New README section, **When each prompt shows**, covering every case: the order of checks,
+  per-platform case tables, reminders, and what each button does.
+
 ## 2.0.0-beta.6
 
 ### Added / Changed

@@ -43,7 +43,7 @@ class _MyHomePageState extends State<MyHomePage> {
     super.initState();
     _load();
 
-    /// With autoUpdate: true the widget downloads and installs in the
+    /// With androidBackgroundUpdate: true the widget downloads and installs in the
     /// background on its own. Listening here is optional — it only shows the
     /// details below. Subscribe before start(), or you'll miss early ticks.
     _progressSubscription = VersionSentryAutoUpdate.progress.listen((progress) {
@@ -53,7 +53,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
       if (mounted) setState(() => _progress = progress);
 
-      /// Driving it yourself with autoUpdate: false? Install here:
+      /// Driving it yourself with androidBackgroundUpdate: false? Install here:
       // if (progress.status.isReadyToInstall) {
       //   VersionSentryAutoUpdate.completeInstall(); // installs and restarts the app
       // }
@@ -111,14 +111,23 @@ class _MyHomePageState extends State<MyHomePage> {
   Widget build(BuildContext context) {
     /// Wraps the app and prompts on its own: major -> blocking full-screen,
     /// minor and patch -> the same bottom sheet (patch is off by default).
+    /// Only one popup shows per launch: major first, then Play's background
+    /// update dialog (Android), then minor / patch.
     return VersionSentryWidget(
-      autoUpdate: true, // Android only: download & install in background, no UI. Ignored on iOS
+      /// Android only: Play's "Update available" dialog, then a background
+      /// download. While Play offers an update, minor and patch prompts stay
+      /// hidden; a shown major update still wins. Ignored on iOS.
+      androidBackgroundUpdate: true,
 
       showMajorUpdate: true,
       showMinorUpdate: true,
       showPatchUpdate: false,
 
-      updateReminder: const Duration(hours: 12), // Patch & minor update reminder
+      /// How long to wait before showing each prompt again. Major has none:
+      /// it shows on every launch.
+      minorUpdateReminder: const Duration(hours: 12),
+      patchUpdateReminder: const Duration(hours: 12),
+      androidBackgroundUpdateReminder: const Duration(hours: 12),
 
       /// One release note per update type, each with a built-in default. Pass
       /// them only to match your own tone. They replace the store's own notes,
@@ -138,14 +147,14 @@ class _MyHomePageState extends State<MyHomePage> {
       /// update flags and storeUrl. Open storeUrl (e.g. with url_launcher) to
       /// send the user to the Play Store or App Store.
       ///
-      /// Major: your own blocking route.
+      /// Major: your own blocking route. Wins over androidBackgroundUpdate.
       // onMajorUpdate: (context, info) => Navigator.of(context).push(
       //   MaterialPageRoute<void>(
       //     builder: (_) => MyForcedUpdateScreen(info: info),
       //   ),
       // ),
       ///
-      /// Minor: your own sheet. Still throttled by updateReminder, so it
+      /// Minor: your own sheet. Still throttled by minorUpdateReminder, so it
       /// fires at most once per interval — pass Duration.zero to be called on
       /// every launch and pace it yourself.
       // onMinorUpdate: (context, info) => showModalBottomSheet<void>(
@@ -153,7 +162,8 @@ class _MyHomePageState extends State<MyHomePage> {
       //   builder: (_) => MyUpdateSheet(info: info),
       // ),
       ///
-      /// Patch: anything you like, down to a snackbar. Throttled like minor.
+      /// Patch: anything you like, down to a snackbar. Throttled by
+      /// patchUpdateReminder.
       // onPatchUpdate: (context, info) =>
       //     ScaffoldMessenger.of(context).showSnackBar(
       //   SnackBar(

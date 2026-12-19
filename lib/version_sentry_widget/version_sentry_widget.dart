@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:version_sentry/auto_update/version_sentry_auto_update.dart';
@@ -26,24 +26,31 @@ typedef VersionSentryUpdateHandler = void Function(
 ///
 /// Which prompt appears depends on which number of `major.minor.patch` moved:
 ///
-/// | Bump  | Prompt                   | Flag              | Default | Override         |
-/// |-------|--------------------------|-------------------|---------|------------------|
-/// | major | blocking full-screen     | [showMajorUpdate] | `true`  | [onMajorUpdate]  |
-/// | minor | dismissible bottom sheet | [showMinorUpdate] | `true`  | [onMinorUpdate]  |
-/// | patch | dismissible bottom sheet | [showPatchUpdate] | `false` | [onPatchUpdate]  |
+/// | Bump  | Prompt                   | Flag              | Default | Override        | Reminder              |
+/// |-------|--------------------------|-------------------|---------|-----------------|-----------------------|
+/// | major | blocking full-screen     | [showMajorUpdate] | `true`  | [onMajorUpdate] | none — every launch   |
+/// | minor | dismissible bottom sheet | [showMinorUpdate] | `true`  | [onMinorUpdate] | [minorUpdateReminder] |
+/// | patch | dismissible bottom sheet | [showPatchUpdate] | `false` | [onPatchUpdate] | [patchUpdateReminder] |
 ///
 /// Minor and patch share the same sheet; only the message differs
-/// ([minorReleaseNote] vs [patchReleaseNote]), and both are throttled by
-/// [updateReminder].
+/// ([minorReleaseNote] vs [patchReleaseNote]).
 ///
 /// A release can move more than one number at once, in which case the largest
 /// wins: 1.0.0 -> 2.1.1 is one major update, not three prompts.
 ///
-/// On Android with [autoUpdate] on (the default), an update Play offers is
-/// downloaded in the background and installed as soon as it finishes, with no
-/// prompt from this package. Otherwise — iOS, `autoUpdate: false`, or a build
-/// Play won't update — the prompts below show, and tapping Update opens the
-/// Play Store or App Store page.
+/// At most one prompt shows per launch, chosen in this order:
+///
+/// 1. **Major** — if [onMajorUpdate] is set or [showMajorUpdate] is on. A
+///    major update can't be skipped, so it wins even over
+///    [androidBackgroundUpdate].
+/// 2. **Android background update** — with [androidBackgroundUpdate] on and
+///    Play offering an update, Play's own dialog shows and the update
+///    downloads in the background. Minor and patch prompts are skipped, even
+///    when [androidBackgroundUpdateReminder] holds Play's dialog back or the
+///    user declines it.
+/// 3. **Minor / patch** — iOS, `androidBackgroundUpdate: false`, or a build
+///    Play has no update for. Tapping Update opens the Play Store or App
+///    Store page.
 ///
 /// Pass a handler to show your own UI for that type. A handler takes over
 /// outright — the built-in screen isn't shown, and the `show*` flag for that
@@ -51,11 +58,13 @@ typedef VersionSentryUpdateHandler = void Function(
 ///
 /// ```dart
 /// VersionSentryWidget(
-///   autoUpdate: true, // Android: download and install in the background
+///   androidBackgroundUpdate: true, // Android: Play's dialog + background download
 ///   showMajorUpdate: true,
 ///   showMinorUpdate: true,
 ///   showPatchUpdate: false,
-///   updateReminder: const Duration(hours: 12), // Patch & minor update reminder
+///   minorUpdateReminder: const Duration(hours: 12),
+///   patchUpdateReminder: const Duration(hours: 12),
+///   androidBackgroundUpdateReminder: const Duration(hours: 12),
 ///   child: const MyApp(),
 /// )
 /// ```
@@ -63,17 +72,23 @@ class VersionSentryWidget extends StatefulWidget {
   /// The app this widget wraps. Rendered unchanged, with prompts shown over it.
   final Widget child;
 
-  /// Download and install the update in the background on Android.
+  /// Android only: let Play download and install the update in the background.
   ///
-  /// When Play has an update for this app, it is downloaded with Play's
-  /// in-app update API and installed as soon as the download finishes, which
-  /// restarts the app. This package shows no UI for it — Play still shows its
-  /// own confirmation dialog before downloading, which can't be skipped.
+  /// When Play has an update for this app, Play shows its own "Update
+  /// available" dialog; once accepted the update downloads while the app stays
+  /// usable and installs as soon as it finishes, which restarts the app. This
+  /// package adds no UI of its own.
+  ///
+  /// While Play offers an update, minor and patch prompts never show — not
+  /// even when [androidBackgroundUpdateReminder] holds Play's dialog back or
+  /// the user declines it — so only one popup ever appears. A major update
+  /// still takes priority when it is shown (see [showMajorUpdate] and
+  /// [onMajorUpdate]).
   ///
   /// If Play has no update (always the case for builds not installed from
-  /// Play) or the user declines Play's dialog, the normal prompts show
-  /// instead. Ignored on iOS, where Apple provides no such API.
-  final bool autoUpdate;
+  /// Play), the normal prompts show instead. Ignored on iOS, where Apple
+  /// provides no such API.
+  final bool androidBackgroundUpdate;
 
   /// Show the blocking full-screen prompt when the major number moves.
   final bool showMajorUpdate;
@@ -88,10 +103,23 @@ class VersionSentryWidget extends StatefulWidget {
   /// Off by default: bug-fix releases rarely justify interrupting the user.
   final bool showPatchUpdate;
 
-  /// How long to wait before prompting again for a minor or patch update.
+  /// How long to wait before prompting again for a minor update.
   ///
-  /// Never applies to major updates, which prompt on every launch.
-  final Duration updateReminder;
+  /// Also throttles [onMinorUpdate]. Pass `Duration.zero` to prompt on every
+  /// launch. Major updates are never throttled.
+  final Duration minorUpdateReminder;
+
+  /// How long to wait before prompting again for a patch update.
+  ///
+  /// Also throttles [onPatchUpdate]. Pass `Duration.zero` to prompt on every
+  /// launch.
+  final Duration patchUpdateReminder;
+
+  /// How long to wait before showing Play's update dialog again on Android.
+  ///
+  /// Only applies with [androidBackgroundUpdate] on. While it holds the dialog
+  /// back, no minor or patch prompt shows in its place.
+  final Duration androidBackgroundUpdateReminder;
 
   /// The message shown on the major-update screen.
   final String majorReleaseNote;
@@ -108,13 +136,14 @@ class VersionSentryWidget extends StatefulWidget {
   ///
   /// When set it is called on every launch that finds a major update, and
   /// [showMajorUpdate] is not consulted — the flag only gates the built-in
-  /// screen. Major updates are never throttled by [updateReminder].
+  /// screen. Major updates are never throttled, and win over
+  /// [androidBackgroundUpdate].
   final VersionSentryUpdateHandler? onMajorUpdate;
 
   /// Shows your own minor-update UI instead of the built-in bottom sheet.
   ///
   /// When set it is called instead of the sheet, and [showMinorUpdate] is not
-  /// consulted. [updateReminder] still applies, so the handler fires at
+  /// consulted. [minorUpdateReminder] still applies, so the handler fires at
   /// most once per interval — pass `Duration.zero` to be called every launch.
   final VersionSentryUpdateHandler? onMinorUpdate;
 
@@ -122,17 +151,19 @@ class VersionSentryWidget extends StatefulWidget {
   ///
   /// When set it is called instead of the sheet, and [showPatchUpdate] is not
   /// consulted — so a handler reaches you even though patch prompts are off by
-  /// default. Throttled by [updateReminder], like minor updates.
+  /// default. Throttled by [patchUpdateReminder].
   final VersionSentryUpdateHandler? onPatchUpdate;
 
   const VersionSentryWidget({
     super.key,
     required this.child,
-    this.autoUpdate = true,
+    this.androidBackgroundUpdate = true,
     this.showMajorUpdate = true,
     this.showMinorUpdate = true,
     this.showPatchUpdate = false,
-    this.updateReminder = const Duration(hours: 12),
+    this.minorUpdateReminder = const Duration(hours: 12),
+    this.patchUpdateReminder = const Duration(hours: 12),
+    this.androidBackgroundUpdateReminder = const Duration(hours: 12),
     this.majorReleaseNote =
         'This update is required to keep using the app. Please update to the '
         'latest version to continue.',
@@ -152,7 +183,11 @@ class VersionSentryWidget extends StatefulWidget {
 }
 
 class _VersionSentryWidgetState extends State<VersionSentryWidget> {
-  static const String _lastShownKey = 'version_sentry_current_date_time';
+  /// Last-shown timestamps, one per throttled prompt.
+  static const String _minorShownKey = 'version_sentry_minor_last_shown';
+  static const String _patchShownKey = 'version_sentry_patch_last_shown';
+  static const String _backgroundShownKey =
+      'version_sentry_android_background_last_shown';
 
   StreamSubscription<VersionSentryUpdateProgress>? _autoUpdateSubscription;
 
@@ -177,49 +212,73 @@ class _VersionSentryWidgetState extends State<VersionSentryWidget> {
   }
 
   Future<void> _check() async {
-    /// Android: let Play download and install in the background. Only when
-    /// that can't run do the prompts below take over.
-    if (widget.autoUpdate && VersionSentryAutoUpdate.isSupported) {
-      if (await _startBackgroundUpdate()) return;
-      if (!mounted) return;
-    }
+    final useBackground =
+        widget.androidBackgroundUpdate && VersionSentryAutoUpdate.isSupported;
 
-    final info = await VersionSentry.versionSentryInfo();
+    /// The store scrape and Play's own check are independent; run them together.
+    final results = await Future.wait<Object?>([
+      VersionSentry.versionSentryInfo(),
+      if (useBackground) VersionSentryAutoUpdate.isUpdateAvailable(),
+    ]);
+    if (!mounted) return;
 
-    if (!mounted || info == null || !info.needsUpdate) return;
+    final info = results[0] as VersionSentryInfo?;
+    final playHasUpdate = useBackground && results[1] == true;
+    final type = (info != null && info.needsUpdate) ? _resolveType(info) : null;
 
-    final type = _resolveType(info);
-    if (type == null) return;
-
-    /// A handler owns its prompt outright, so the show* flags only decide
-    /// whether the built-in screen appears.
-    if (_handlerFor(type) == null && !_builtInEnabled(type)) return;
-
-    if (type == VersionSentryUpdateType.major) {
-      _present(_requestFor(info, type));
+    /// 1. Major can't be skipped, so it wins over the background update.
+    if (type == VersionSentryUpdateType.major && _wantsPrompt(type!)) {
+      _present(_requestFor(info!, type));
       return;
     }
 
-    /// Only minor and patch prompts are throttled; major nags every launch.
-    if (!await _readyToShow()) return;
+    /// 2. Android background update. While Play offers one, it is the only
+    /// popup: minor and patch stay quiet even if it is throttled or declined.
+    if (playHasUpdate) {
+      if (!await _readyToShow(
+        _backgroundShownKey,
+        widget.androidBackgroundUpdateReminder,
+      )) {
+        return;
+      }
+      await _rememberShown(_backgroundShownKey);
+      if (!mounted) return;
+      await _startBackgroundUpdate();
+      return;
+    }
+
+    /// 3. Minor / patch.
+    if (type == null || type == VersionSentryUpdateType.major) return;
+    if (!_wantsPrompt(type)) return;
+
+    final (key, reminder) = switch (type) {
+      VersionSentryUpdateType.minor => (
+        _minorShownKey,
+        widget.minorUpdateReminder,
+      ),
+      _ => (_patchShownKey, widget.patchUpdateReminder),
+    };
+    if (!await _readyToShow(key, reminder)) return;
+    await _rememberShown(key);
     if (!mounted) return;
 
-    await _rememberShown();
-    if (!mounted) return;
-
-    _present(_requestFor(info, type));
+    _present(_requestFor(info!, type));
   }
+
+  /// A handler owns its prompt outright, so the show* flags only decide
+  /// whether the built-in screen appears.
+  bool _wantsPrompt(VersionSentryUpdateType type) =>
+      _handlerFor(type) != null || _builtInEnabled(type);
 
   /// Starts Play's flexible update and installs once the download finishes.
   ///
-  /// Returns false when Play has nothing to offer or the user declined, so the
-  /// caller falls back to the prompts.
+  /// Play shows its own dialog first; returns false if the user declined it.
   Future<bool> _startBackgroundUpdate() async {
-    if (!await VersionSentryAutoUpdate.isUpdateAvailable()) return false;
-    if (!mounted) return false;
-
     /// Subscribe before starting so no tick is missed.
-    _autoUpdateSubscription = VersionSentryAutoUpdate.progress.listen((progress) {
+    _autoUpdateSubscription?.cancel();
+    _autoUpdateSubscription = VersionSentryAutoUpdate.progress.listen((
+      progress,
+    ) {
       final status = progress.status;
 
       if (status.isReadyToInstall) {
@@ -237,7 +296,7 @@ class _VersionSentryWidgetState extends State<VersionSentryWidget> {
     if (!started) {
       await _autoUpdateSubscription?.cancel();
       _autoUpdateSubscription = null;
-      debugPrint('VersionSentry: background update not started, showing prompts');
+      debugPrint('VersionSentry: background update declined or not started');
     }
     return started;
   }
@@ -281,6 +340,7 @@ class _VersionSentryWidgetState extends State<VersionSentryWidget> {
     switch (request.type) {
       case VersionSentryUpdateType.major:
         _showMajorScreen(request);
+
       /// Minor and patch share one sheet; the request carries the right note.
       case VersionSentryUpdateType.minor:
       case VersionSentryUpdateType.patch:
@@ -327,7 +387,9 @@ class _VersionSentryWidgetState extends State<VersionSentryWidget> {
       useSafeArea: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.6),
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.6,
+      ),
       builder: (_) => VersionSentryUpdateSheet(request: request),
     );
   }
@@ -349,16 +411,15 @@ class _VersionSentryWidgetState extends State<VersionSentryWidget> {
     }
   }
 
-  Future<void> _rememberShown() async {
+  Future<void> _rememberShown(String key) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(_lastShownKey, DateTime.now().millisecondsSinceEpoch);
+    await prefs.setInt(key, DateTime.now().millisecondsSinceEpoch);
   }
 
-  Future<bool> _readyToShow() async {
+  Future<bool> _readyToShow(String key, Duration reminder) async {
     final prefs = await SharedPreferences.getInstance();
-    final last = prefs.getInt(_lastShownKey) ?? 0;
-    final nextAllowed =
-        DateTime.fromMillisecondsSinceEpoch(last).add(widget.updateReminder);
+    final last = prefs.getInt(key) ?? 0;
+    final nextAllowed = DateTime.fromMillisecondsSinceEpoch(last).add(reminder);
 
     return !nextAllowed.isAfter(DateTime.now());
   }

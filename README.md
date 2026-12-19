@@ -3,14 +3,14 @@ Version Sentry
 
 A Flutter package to help apps stay up-to-date by fetching the latest version from the Play Store
 (Android) or App Store (iOS) and prompting the user to update. On Android it can download and install
-the update in the background instead (`autoUpdate`, on by default); otherwise tapping **Update** opens
-the store page.
+the update in the background instead (`androidBackgroundUpdate`, on by default); otherwise tapping
+**Update** opens the store page.
 
 ## 📱 Screenshots
 
-| Patch & Minor Update                                                                                              | Major Update                                                                                                       |
-|-------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
-| ![patch_update](https://raw.githubusercontent.com/abubakar955786/version_sentry/main/screenshots/patch_update.png) | ![major_update](https://raw.githubusercontent.com/abubakar955786/version_sentry/main/screenshots/major_update.png) |
+| Minor Update | Major Update | Android Background Update |
+|----------------------|--------------|---------------------------|
+| ![minor_update](https://raw.githubusercontent.com/abubakar955786/version_sentry/main/screenshots/minor_update.png) | ![major_update](https://raw.githubusercontent.com/abubakar955786/version_sentry/main/screenshots/major_update.png) | ![android_background_update](https://raw.githubusercontent.com/abubakar955786/version_sentry/main/screenshots/android_background_update.png) |
 
 -----
 
@@ -64,10 +64,80 @@ number wins, and you get one prompt, never three.
 
 Patch updates are silent by default — a bug-fix release rarely justifies interrupting someone. Turn
 `showPatchUpdate: true` on to get the same bottom sheet minor updates use, carrying
-`patchReleaseNote` instead of `minorReleaseNote`. `updateReminder` throttles both.
+`patchReleaseNote` instead of `minorReleaseNote`. Each has its own reminder: `minorUpdateReminder` and
+`patchUpdateReminder`.
 
 Setting a flag to `false` means **no prompt for that update type**, not "fall back to a smaller one".
 A major update with `showMajorUpdate: false` shows nothing.
+
+### When each prompt shows
+
+Every launch shows **at most one** prompt. `VersionSentryWidget` checks the store version and, on
+Android with `androidBackgroundUpdate` on, asks Play whether it has an update. It then goes through
+these steps in order and stops at the first one that applies:
+
+| Step | Condition                                                                                   | What shows                                              |
+|------|---------------------------------------------------------------------------------------------|---------------------------------------------------------|
+| 0    | Not Android or iOS (web, desktop)                                                           | Nothing. The widget does no check at all                |
+| 1    | **Major** update, and `onMajorUpdate` is set or `showMajorUpdate` is `true`                 | `onMajorUpdate`, or the built-in major screen. Every launch, no reminder |
+| 2    | Android, `androidBackgroundUpdate` is `true` and **Play has an update**                     | Play's **Update available** dialog, if `androidBackgroundUpdateReminder` has passed; otherwise nothing |
+| 3    | **Minor** update, and `onMinorUpdate` is set or `showMinorUpdate` is `true`                 | `onMinorUpdate`, or the update sheet, if `minorUpdateReminder` has passed; otherwise nothing |
+| 4    | **Patch** update, and `onPatchUpdate` is set or `showPatchUpdate` is `true`                 | `onPatchUpdate`, or the update sheet, if `patchUpdateReminder` has passed; otherwise nothing |
+| —    | None of the above                                                                           | Nothing                                                 |
+
+Three rules decide the rest:
+
+- **The largest moved number wins.** 1.0.0 → 2.1.1 is a major update only. If its prompt is off, it
+  never falls back to the minor or patch prompt (only to step 2).
+- **Major beats Play.** A major update can't be skipped, so when it is shown, Play's dialog is not.
+- **Play beats minor and patch.** Once Play reports an update, steps 3 and 4 are skipped, even if
+  Play's dialog is held back by its reminder or the user declines it. Two update popups never stack.
+
+#### Every case
+
+> **`androidBackgroundUpdate` is Android only.** On iOS it is ignored and Play is never asked, so
+> read the **Play has an update?** column as "no". The same applies on Android with
+> `androidBackgroundUpdate: false`, and for any build not installed from Google Play (`flutter run`,
+> an APK, another store): Play only offers updates to builds it installed.
+
+| Store says                | Play has an update? | Your settings                                   | What shows                           |
+|---------------------------|---------------------|-------------------------------------------------|--------------------------------------|
+| major                     | yes or no           | `showMajorUpdate: true` or `onMajorUpdate` set  | Major screen / `onMajorUpdate`       |
+| major                     | yes                 | `showMajorUpdate: false`, no `onMajorUpdate`    | Play's dialog                        |
+| major                     | no                  | `showMajorUpdate: false`, no `onMajorUpdate`    | Nothing                              |
+| minor                     | yes                 | any                                             | Play's dialog (minor prompt skipped) |
+| minor                     | no                  | `showMinorUpdate: true` or `onMinorUpdate` set  | Update sheet / `onMinorUpdate`       |
+| minor                     | no                  | `showMinorUpdate: false`, no `onMinorUpdate`    | Nothing                              |
+| patch                     | yes                 | any                                             | Play's dialog (patch prompt skipped) |
+| patch                     | no                  | `showPatchUpdate: true` or `onPatchUpdate` set  | Update sheet / `onPatchUpdate`       |
+| patch                     | no                  | defaults (`showPatchUpdate: false`, no handler) | Nothing                              |
+| no update / lookup failed | yes                 | any                                             | Play's dialog                        |
+| no update / lookup failed | no                  | any                                             | Nothing                              |
+
+The store and Play can disagree for a while during a staged rollout, which is why both columns
+exist.
+
+#### Reminders
+
+The tables above assume the reminder for that prompt has passed. If it hasn't, **nothing** shows on
+that launch. No other prompt shows in its place.
+
+| Prompt                     | Reminder                          | Default    |
+|----------------------------|-----------------------------------|------------|
+| Major screen / handler     | none: shows on every launch       | —          |
+| Play's dialog (Android)    | `androidBackgroundUpdateReminder` | `12 hours` |
+| Minor sheet / handler      | `minorUpdateReminder`             | `12 hours` |
+| Patch sheet / handler      | `patchUpdateReminder`             | `12 hours` |
+
+The reminder starts when the prompt is shown, whatever the user then taps.
+
+#### What the buttons do
+
+| Prompt        | Update button                                                     | Dismiss                                  |
+|---------------|-------------------------------------------------------------------|------------------------------------------|
+| Major screen  | Opens the Play Store / App Store page                             | Not possible. Back is blocked            |
+| Update sheet  | Opens the Play Store / App Store page                             | Cancel or swipe down; returns after its reminder |
+| Play's dialog | Downloads in the background, then installs and restarts the app   | Close (✕); returns after `androidBackgroundUpdateReminder` |
 
 These flags gate the built-in prompts. To show your own UI instead, pass `onMajorUpdate`,
 `onMinorUpdate` or `onPatchUpdate` — see [Your own UI](#your-own-ui).
@@ -89,13 +159,15 @@ class MyHomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return VersionSentryWidget(
-      autoUpdate: true, // Android only: download & install in background, no UI. Ignored on iOS
+      androidBackgroundUpdate: true, // Android only: Play's dialog + background download. Ignored on iOS
 
       showMajorUpdate: true,
       showMinorUpdate: true,
       showPatchUpdate: false,
 
-      updateReminder: const Duration(hours: 12), // Patch & minor update reminder
+      minorUpdateReminder: const Duration(hours: 12),
+      patchUpdateReminder: const Duration(hours: 12),
+      androidBackgroundUpdateReminder: const Duration(hours: 12),
 
       child: Scaffold(
         appBar: AppBar(title: const Text('Version Sentry')),
@@ -111,11 +183,13 @@ That's the whole widget API. Every parameter is optional except `child`:
 | Parameter                 | Default    | Purpose                                                  |
 |---------------------------|------------|----------------------------------------------------------|
 | `child`                   | required   | Your app. Rendered unchanged, with prompts over it       |
-| `autoUpdate`              | `true`     | **Android only.** Download + install in background, no UI. Ignored on iOS |
+| `androidBackgroundUpdate` | `true`     | **Android only.** Play's dialog + background download and install. Ignored on iOS |
 | `showMajorUpdate`         | `true`     | Blocking full-screen prompt                              |
 | `showMinorUpdate`         | `true`     | Dismissible bottom sheet                                 |
 | `showPatchUpdate`         | `false`    | Same sheet, for patch releases                           |
-| `updateReminder`          | `12 hours` | Throttle for minor and patch prompts only                |
+| `minorUpdateReminder`     | `12 hours` | Wait before showing the minor prompt again               |
+| `patchUpdateReminder`     | `12 hours` | Wait before showing the patch prompt again               |
+| `androidBackgroundUpdateReminder` | `12 hours` | Wait before showing Play's update dialog again   |
 | `majorReleaseNote`        | built-in   | Message on the major-update screen                       |
 | `minorReleaseNote`        | built-in   | Message on the sheet for a minor update                  |
 | `patchReleaseNote`        | built-in   | Message on the sheet for a patch update                  |
@@ -195,24 +269,35 @@ The full matrix, per update type:
 | `null`   | `false` | Nothing is shown                  |
 
 Two rules carry over unchanged: the largest moved number still wins, so a 1.0.0 -> 2.1.1 release
-calls `onMajorUpdate` only; and `updateReminder` still throttles minor and patch handlers, so
-yours fires at most once per interval. Pass `Duration.zero` to be called on every launch. Major
+calls `onMajorUpdate` only; and `minorUpdateReminder` / `patchUpdateReminder` still throttle the
+minor and patch handlers, so yours fires at most once per interval. Pass `Duration.zero` to be called on every launch. Major
 handlers are never throttled.
 
 -----
 
-## Auto update (Android)
+## Android background update
 
-> **Android only.** `autoUpdate` has no effect on iOS — Apple provides no API for an app to install its
+> **Android only.** `androidBackgroundUpdate` has no effect on iOS — Apple provides no API for an app to install its
 > own update. On iOS the prompts always show and **Update** opens the App Store.
 
-With `autoUpdate: true` — the default — `VersionSentryWidget` asks Play for an update at launch. If
-there is one, it is **downloaded in the background and installed as soon as the download finishes**
-(the app restarts into the new version). Version Sentry shows no UI for this, and none of the prompts
-appear.
+With `androidBackgroundUpdate: true` — the default — `VersionSentryWidget` asks Play for an update at
+launch. If there is one, Play shows its own **Update available** dialog; once accepted the update is
+**downloaded in the background and installed as soon as the download finishes** (the app restarts
+into the new version). Version Sentry adds no UI of its own.
 
-If Play has no update to offer, or the user declines Play's dialog, the normal prompts show instead
-and **Update** opens the store page. Set `autoUpdate: false` to always use the prompts.
+![android_background_update](https://raw.githubusercontent.com/abubakar955786/version_sentry/main/screenshots/android_background_update.png)
+
+While Play offers an update, it is the only popup: minor and patch prompts are skipped even if the user
+declines Play's dialog, and `androidBackgroundUpdateReminder` (default 12 hours) decides when Play's
+dialog may show again. A **major** update still takes priority when it is shown — see
+[When each prompt shows](#when-each-prompt-shows).
+
+If Play has no update to offer, the normal prompts show instead and **Update** opens the store page.
+Set `androidBackgroundUpdate: false` to always use the prompts.
+
+> **Upgrading from 2.0.0-beta.6:** `autoUpdate` is renamed `androidBackgroundUpdate`, and
+> `updateReminder` is split into `minorUpdateReminder`, `patchUpdateReminder` and
+> `androidBackgroundUpdateReminder`.
 
 It uses Google Play's official in-app update API, so it stays within Play policy.
 
@@ -233,7 +318,7 @@ It uses Google Play's official in-app update API, so it stays within Play policy
 ### Driving it yourself
 
 `VersionSentryAutoUpdate` is a standalone API that reports the status and percentage, and installs on
-demand. Use it with `autoUpdate: false` to run the flow yourself, or just listen to `progress` to
+demand. Use it with `androidBackgroundUpdate: false` to run the flow yourself, or just listen to `progress` to
 observe the widget's background update. Subscribe in `initState` and cancel in `dispose`:
 
 ```dart
@@ -329,10 +414,17 @@ void main() async {
 
 ## The reminder interval
 
-`updateReminder` (default 12 hours) throttles **minor and patch prompts only**, using a single
-`SharedPreferences` timestamp. Major updates are mandatory, so they prompt on every launch regardless.
+Each throttled prompt has its own interval and its own `SharedPreferences` timestamp:
 
-It applies to `onMinorUpdate` and `onPatchUpdate` handlers as well, so a custom prompt is throttled
+| Parameter                         | Default    | Throttles                                  |
+|-----------------------------------|------------|--------------------------------------------|
+| `minorUpdateReminder`             | `12 hours` | Minor sheet and `onMinorUpdate`            |
+| `patchUpdateReminder`             | `12 hours` | Patch sheet and `onPatchUpdate`            |
+| `androidBackgroundUpdateReminder` | `12 hours` | Play's update dialog (Android)             |
+
+Major updates are mandatory, so they prompt on every launch regardless.
+
+The minor and patch reminders apply to `onMinorUpdate` and `onPatchUpdate` handlers as well, so a custom prompt is throttled
 the same way the built-in sheet is. Pass `Duration.zero` if you want to be called on every launch and
 handle the cadence yourself.
 
@@ -344,7 +436,7 @@ Features
 2. Provides information about the current version, store version, and update requirements
 3. Looks the app up in the device's own storefront and language, taken from the OS locale
 4. Separate prompts for major, minor and patch updates, each individually switchable
-5. Background download and install on Android (`autoUpdate`), with no UI
+5. Background download and install on Android (`androidBackgroundUpdate`), with only Play's own dialog
 6. Update button opens the Play Store or App Store; `VersionSentryAutoUpdate` exposes live status and
    download percentage
 7. Built-in screens that follow your app's `Theme`, with overridable release notes
