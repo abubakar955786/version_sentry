@@ -1,3 +1,9 @@
+## 2.0.3-beta.2
+
+- A failed store lookup (for example with no network) now logs a single line instead of a full
+  stack trace.
+- README: the Android background update screenshot is smaller, without the empty space above it.
+
 ## 2.0.3-beta.1
 
 ### Android
@@ -10,9 +16,8 @@
 - The example app now builds with AGP 9.3 and Gradle 9.5.
 
 ### Dependencies
-- Loosens `material_ui` to `^1.13.0`, so apps that also use `syncfusion_flutter_charts` (which
-  clashes with `LoadingIndicator`, added in 1.14) no longer need a `dependency_overrides`. The
-  minimum SDK is unchanged: Dart 3.13 / Flutter 3.47.
+- Loosens `material_ui` to `^1.13.0`, so apps whose other dependencies clash with 1.14 no longer
+  need a `dependency_overrides`. The minimum SDK is unchanged: Dart 3.13 / Flutter 3.47.
 
 ## 2.0.2
 

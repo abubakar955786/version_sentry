@@ -59,7 +59,7 @@ class NetworkManager {
       );
     }
 
-    debugPrint('Unsupported platform: ${Platform.operatingSystem}');
+    debugPrint('Version Sentry: Unsupported platform: ${Platform.operatingSystem}');
     return null;
   }
 
@@ -107,9 +107,8 @@ class NetworkManager {
         "storeVersion": result['version'],
         "releaseNotes": result['releaseNotes'],
       };
-    } catch (e, stackTrace) {
+    } catch (e) {
       debugPrint('Error querying iOS App Store: $e');
-      debugPrintStack(stackTrace: stackTrace);
       return null;
     }
   }
@@ -163,9 +162,8 @@ class NetworkManager {
         "storeVersion": RegExp(r'\d+(\.\d+)?(\.\d+)?').stringMatch(storeVersion ?? "") ?? '0.0.0',
         "releaseNotes": releaseNotes,
       };
-    } catch (e, stackTrace) {
+    } catch (e) {
       debugPrint('Failed to query Google Play Store: $e');
-      debugPrintStack(stackTrace: stackTrace);
       return null;
     }
   }

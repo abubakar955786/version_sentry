@@ -18,8 +18,8 @@ its own update, and guideline 2.5.2 forbids it, so iOS always falls back to open
 **Minimum toolchain: Dart 3.13 / Flutter 3.47** (`environment:` in `pubspec.yaml`). The floor is set
 by dependencies, not by the plugin's own code: `material_ui` 1.13 needs Flutter 3.47, built-in
 Kotlin needs 3.44 and `package_info_plus` 10 needs 3.38.1. Raise it whenever a dependency bump raises
-theirs. `material_ui` is deliberately `^1.13.0`, not `^1.14.0`: 1.14's `LoadingIndicator` clashes
-with `syncfusion_flutter_charts`, so don't use 1.14-only API without weighing that.
+theirs. `material_ui` is deliberately `^1.13.0`, not `^1.14.0`, so keep it at `^1.13.0` and don't use
+1.14-only API.
 
 **Android build (since 2.0.3):** `android/build.gradle` uses AGP 9 built-in Kotlin — it must not
 apply `kotlin-android` or put KGP on the classpath (Flutter warns about plugins that do). Kotlin
@@ -61,8 +61,8 @@ Four layers, each usable on its own:
 1. **`lib/network_manager/network_manager.dart`** — platform-branching store lookup. iOS uses the
    iTunes Lookup API (`itunes.apple.com/lookup`, JSON). Android **scrapes the HTML of the Play Store
    listing page** and extracts version + release notes with the regexes at the top of the class. Both
-   return a plain `Map` with `storeUrl` / `storeVersion` / `releaseNotes`, and return `null` (after
-   `debugPrint`) on any failure rather than throwing. A cache-busting `timestamp` query param is sent
+   return a plain `Map` with `storeUrl` / `storeVersion` / `releaseNotes`, and return `null` (after a
+   one-line `debugPrint`) on any failure rather than throwing. A cache-busting `timestamp` query param is sent
    on every request.
 2. **`lib/version_sentry.dart`** — `VersionSentry.versionSentryInfo()`: reads the installed version via
    `package_info_plus`, calls `NetworkManager`, compares with `Version.parse` from the `version`
@@ -144,6 +144,12 @@ Four layers, each usable on its own:
 - **The widget never shows the store's release notes.** It shows `majorReleaseNote`,
   `minorReleaseNote` or `patchReleaseNote` — one per update type.
   `VersionSentryInfo.releaseNotes` still carries the scraped notes for programmatic use.
+- **Logging: short `debugPrint` messages only, no stack traces.** Failures log one useful line
+  (app not found on the store, unsupported platform, non-200 status, network error, Play update
+  check failed, store page couldn't open) and then return `null` / `false` / the default
+  `VersionSentryInfo`. Keep those messages; don't add `debugPrintStack` or multi-line dumps — host
+  apps see this output in their own console. The `PlayCore` / `AppUpdateService` lines in logcat
+  come from Google's Play library itself, not from this package, and can't be silenced from here.
 - **Tests cover only what runs without a device:** `VersionSentryInfo` serialization and update-type
   precedence, the status/percentage model, `VersionSentryButtonWidget` and
   `VersionSentryUpdateSheet`. The widget's own handler/flag routing isn't covered — it sits
