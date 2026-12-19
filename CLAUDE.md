@@ -80,9 +80,10 @@ Four layers, each usable on its own:
      deliberate, so two update popups never stack. A major that isn't shown falls through to step 2,
      never to step 3. There is deliberately no progress UI in the package; apps listen to
      `VersionSentryAutoUpdate.progress` themselves.
-   - The README's **When each prompt shows** section spells out every case of this order (step
-     table, per-platform case tables, reminders, buttons). It is the user-facing contract for
-     `_check`: update it in the same change whenever the order, the flags or the reminders change.
+   - The README's **When each prompt shows** section (ordered list plus one combined table) is the
+     user-facing contract for `_check`: update it in the same change whenever the order, the flags
+     or the reminders change. The README is kept deliberately short, with the Android background
+     update last; put detail in dartdoc, not the README.
    - Update on either screen always opens the store page (`_openStore`).
    - `VersionSentryWidget` has no styling hooks — the screens read the host app's `Theme`, and the
      two release-note strings are the only text knobs. Resist re-adding per-colour/per-style
