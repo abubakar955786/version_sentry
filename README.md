@@ -295,7 +295,7 @@ dialog may show again. A **major** update still takes priority when it is shown 
 If Play has no update to offer, the normal prompts show instead and **Update** opens the store page.
 Set `androidBackgroundUpdate: false` to always use the prompts.
 
-> **Upgrading from 2.0.0-beta.6:** `autoUpdate` is renamed `androidBackgroundUpdate`, and
+> **Upgrading from a 2.0.0 beta:** `autoUpdate` (beta.6) is renamed `androidBackgroundUpdate`, and
 > `updateReminder` is split into `minorUpdateReminder`, `patchUpdateReminder` and
 > `androidBackgroundUpdateReminder`.
 

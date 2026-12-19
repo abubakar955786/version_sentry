@@ -1,3 +1,52 @@
+## 2.0.0
+
+First stable 2.x release. It rolls up every 2.0.0 beta below. Coming from 1.x, this is what changed.
+
+### Breaking (from 1.4.0)
+- **Version Sentry is now a Flutter plugin with Android platform code.** It requires Dart `3.13`,
+  Flutter `3.47` and Android `minSdk 21`.
+- **`VersionSentryWidget` takes only these parameters:** `child`, `androidBackgroundUpdate`,
+  `showMajorUpdate`, `showMinorUpdate`, `showPatchUpdate`, `minorUpdateReminder`,
+  `patchUpdateReminder`, `androidBackgroundUpdateReminder`, `majorReleaseNote`, `minorReleaseNote`,
+  `patchReleaseNote`, `onMajorUpdate`, `onMinorUpdate` and `onPatchUpdate`.
+- `showPatchAndMinorUpdate` is replaced by `showMinorUpdate` and `showPatchUpdate`. **Patch updates
+  no longer prompt by default.** Set `showPatchUpdate: true` to turn them back on.
+- `reminderEvery` is replaced by one reminder per prompt: `minorUpdateReminder`,
+  `patchUpdateReminder` and `androidBackgroundUpdateReminder`, each 12 hours by default. Major
+  updates are never throttled.
+- All styling parameters were removed (`titleStyle`, `releaseNotesTextStyle`, `backgroundColor`,
+  `appBarColor`, `primacyColor`, `iconWidget`, `updateButtonStyle`, `cancelButtonStyle`,
+  `updateButtonText`, `cancelButtonText`). The built-in screens follow your app's `Theme`; for custom
+  UI, use the `on*Update` handlers.
+- The `releaseNotes` parameter, `sowStaticReleaseNotes` and `showStaticReleaseNotes` were removed in
+  favour of `majorReleaseNote`, `minorReleaseNote` and `patchReleaseNote`. The store's own notes are
+  still on `VersionSentryInfo.releaseNotes`.
+- `packageName`, `bundleId` and `androidHtmlReleaseNotes` were removed from the widget. They remain on
+  `VersionSentry.versionSentryInfo()`.
+- `iOSAppStoreCountry` and `androidPlayStoreCountry` were removed. The storefront and page language
+  now come from the device's locale.
+- `VersionSentryWidget` no longer wraps `child` in its own `Scaffold`.
+
+### Added
+- **Android background update** (`androidBackgroundUpdate`, default `true`). Play's own **Update
+  available** dialog, then a background download and install via Google Play's in-app update API.
+  Ignored on iOS.
+- **`VersionSentryAutoUpdate`**, a standalone API for Play's in-app update: status, download
+  percentage, `start()`, `startImmediate()` and `completeInstall()`.
+- **`onMajorUpdate`, `onMinorUpdate` and `onPatchUpdate`** to show your own UI instead of a built-in
+  screen. Each is handed the `VersionSentryInfo`.
+- **One popup per launch**, chosen in this order: a major update (when shown), then Play's
+  background update, then the minor or patch prompt. See **When each prompt shows** in the README.
+
+### Fixed
+- `showMajorUpdate` and `showPatchAndMinorUpdate` were accepted but never read.
+- A bump moving several numbers at once (1.0.0 -> 2.1.1) stacked the bottom sheet on the major
+  screen. The largest moved number now wins.
+- Prompts could be shown after the host widget was disposed, crashing the app.
+- `releaseNotes` fell back to `'0.0.0'` when a store lookup failed.
+- Failing to open a store URL threw a raw `String`; it now logs and returns.
+- The major-update screen no longer replaces the host route, and blocks the back button instead.
+
 ## 2.0.0-beta.7
 
 ### Breaking
@@ -21,7 +70,8 @@
 ### Docs
 - Added an Android background update screenshot to the README.
 - New README section, **When each prompt shows**, covering every case: the order of checks,
-  per-platform case tables, reminders, and what each button does.
+  a combined case table, reminders, and what each button does.
+- The minor-update screenshot is now `minor_update.png`, labelled "Minor Update".
 
 ## 2.0.0-beta.6
 
