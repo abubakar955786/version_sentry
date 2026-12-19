@@ -1,49 +1,51 @@
 Running `(cd /Users/abubakar/.pub-cache/hosted/pub.dev/objective_c-9.6.4/; TMPDIR=/var/folders/68/y8zz3dgd691bhhkvvgqybq5m0000gn/T/ PATH=/Users/abubakar/.claude/rm-guard/f038fb75d9468a68bf2e23b90d947a2a:/Users/abubakar/.local/bin:/Users/abubakar/.local/bin:/opt/homebrew/bin:/Users/abubakar/Documents/develop/flutter/bin:/cmdline-tools/latest/bin:/platform-tools:/opt/homebrew/bin:/Users/abubakar/Documents/develop/flutter/bin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/pkg/env/global/bin:/Library/Apple/usr/bin:/opt/homebrew/bin:/Users/abubakar/.pub-cache/bin HOME=/Users/abubakar /Users/abubakar/Documents/develop/flutter/bin/cache/dart-sdk/bin/dart --packages=/Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/package_config.json /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/objective_c/7ad245dadc/hook.dill --config=/Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/objective_c/7ad245dadc/input.json )`.
-INFO: 2026-12-19 11:38:01.364191: Using compiler /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang from BuildInput.cCompiler.cc.
+INFO: 2026-12-19 13:28:10.713618: Using compiler /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang from BuildInput.cCompiler.cc.
 
-INFO: 2026-12-19 11:38:01.376389: Running: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -target arm64-apple-darwin -mmacos-version-min=13 -c /Users/abubakar/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/include/dart_api_dl.c -fpic -gline-tables-only -I src -o /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/include/dart_api_dl.c.o
+INFO: 2026-12-19 13:28:10.716836: Running: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -target arm64-apple-darwin -mmacos-version-min=13 -c /Users/abubakar/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/include/dart_api_dl.c -fpic -gline-tables-only -I src -o /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/include/dart_api_dl.c.o
 
-INFO: 2026-12-19 11:38:01.381417: Running: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -target arm64-apple-darwin -mmacos-version-min=13 -x objective-c -fobjc-arc -c /Users/abubakar/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/input_stream_adapter.m -fpic -gline-tables-only -I src -o /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/input_stream_adapter.m.o
+INFO: 2026-12-19 13:28:10.717818: Running: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -target arm64-apple-darwin -mmacos-version-min=13 -c /Users/abubakar/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/objective_c.c -fpic -gline-tables-only -I src -o /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/objective_c.c.o
 
-INFO: 2026-12-19 11:38:01.384493: Running: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -target arm64-apple-darwin -mmacos-version-min=13 -x objective-c -fobjc-arc -c /Users/abubakar/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/ns_number.m -fpic -gline-tables-only -I src -o /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/oINFO: 2026-12-19 11:38:01.384846: Running: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -target arm64-apple-darwin -mmacos-version-min=13 -x objective-c -fobjc-arc -c /Users/abubakar/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/protocol.m -fpic -gline-tables-only -I src -o /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/protocol.m.o
+INFO: 2026-12-19 13:28:10.717981: Running: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -target arm64-apple-darwin -mmacos-version-min=13 -x objective-c -fobjc-arc -c /Users/abubakar/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/input_stream_adapter.m -fpic -gline-tables-only -I src -o /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/input_stream_adapter.m.o
 
-dc/obj/src/observer.m.o
+INFO: 2026-12-19 13:28:10.718090: Running: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -target arm64-apple-darwin -mmacos-version-min=13 -x objective-c -fobjc-arc -c /Users/abubakar/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/objective_c.m -fpic -gline-tables-only -I src -o /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/objective_c.m.o
 
-INFO: 2026-12-19 11:38:01.385598: Running: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -target arm64-apple-darwin -mmacos-version-min=13 -x objective-c -fobjc-arc -c /Users/abubakar/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/objective_c_bindings_generated.m -fpic -gline-tables-only -I src -o /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/objective_c_bindings_generated.m.o
+INFO: 2026-12-19 13:28:10.718285: Running: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -target arm64-apple-darwin -mmacos-version-min=13 -x objective-c -fobjc-arc -c /Users/abubakar/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/ns_number.m -fpic -gline-tables-only -I src -o /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/ns_number.m.o
 
-INFO: 2026-12-19 11:38:01.816155: 
-INFO: 2026-12-19 11:38:01.816283: 
-INFO: 2026-12-19 11:38:01.816351: Generated /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/observer.m.o
-INFO: 2026-12-19 11:38:01.817716: 
-INFO: 2026-12-19 11:38:01.817758: 
-INFO: 2026-12-19 11:38:01.817770: Generated /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/include/dart_api_dl.c.o
-INFO: 2026-12-19 11:38:01.818103: 
-INFO: 2026-12-19 11:38:01.818117: 
-INFO: 2026-12-19 11:38:01.818125: Generated /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/protocol.m.o
+INFO: 2026-12-19 13:28:10.718422: Running: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -target arm64-apple-darwin -mmacos-version-min=13 -x objective-c -fobjc-arc -c /Users/abubakar/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/protocol.m -fpic -gline-tables-only -I src -o /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/protocol.m.o
 
-INFO: 2026-12-19 11:38:01.828893: 
-INFO: 2026-12-19 11:38:01.828936: 
-INFO: 2026-12-19 11:38:01.828947: Generated /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/objective_c.c.o
+INFO: 2026-12-19 13:28:10.718553: Running: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -target arm64-apple-darwin -mmacos-version-min=13 -x objective-c -fobjc-arc -c /Users/abubakar/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/objective_c_bindings_generated.m -fpic -gline-tables-only -I src -o /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/objective_c_bindings_generated.m.o
 
-INFO: 2026-12-19 11:38:02.145967: 
-INFO: 2026-12-19 11:38:02.146008: 
-INFO: 2026-12-19 11:38:02.146020: Generated /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/ns_number.m.o
+INFO: 2026-12-19 13:28:10.952728: 
+INFO: 2026-12-19 13:28:10.952810: 
+INFO: 2026-12-19 13:28:10.952841: Generated /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/include/dart_api_dl.c.o
 
-INFO: 2026-12-19 11:38:02.157789: 
-INFO: 2026-12-19 11:38:02.157824: 
-INFO: 2026-12-19 11:38:02.157835: Generated /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/objective_c.m.o
+INFO: 2026-12-19 13:28:10.953414: 
+INFO: 2026-12-19 13:28:10.953430: 
+INFO: 2026-12-19 13:28:10.953440: Generated /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/observer.m.o
 
-INFO: 2026-12-19 11:38:02.164510: 
-INFO: 2026-12-19 11:38:02.164541: 
-INFO: 2026-12-19 11:38:02.164552: Generated /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/input_stream_adapter.m.o
+INFO: 2026-12-19 13:28:10.953751: 
+INFO: 2026-12-19 13:28:10.953762: 
+INFO: 2026-12-19 13:28:10.953770: Generated /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/objective_c.c.o
 
-INFO: 2026-12-19 11:38:02.194679: 
-INFO: 2026-12-19 11:38:02.194710: 
-INFO: 2026-12-19 11:38:02.194722: Generated /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/objective_c_bindings_generated.m.o
+INFO: 2026-12-19 13:28:11.190691: 
+INFO: 2026-12-19 13:28:11.190736: 
+INFO: 2026-12-19 13:28:11.190747: Generated /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/ns_number.m.o
 
-INFO: 2026-12-19 11:38:02.195035: Running: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -shared -Wl,-encryptable -undefined dynamic_lookup -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -target arm64-apple-darwin -mmacos-version-min=13 -framework Foundation /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/include/dart_api_dl.c.o /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/objective_c.c.o /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/input_stream_adapter.m.o /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/objective_c.m.o /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/observer.m.o /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/ns_number.m.o /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/protocol.m.o /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/objective_c_bindings_generated.m.o -o /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/objective_c.dylib
+INFO: 2026-12-19 13:28:11.200032: 
+INFO: 2026-12-19 13:28:11.200066: 
+INFO: 2026-12-19 13:28:11.200076: Generated /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/objective_c.m.o
 
-INFO: 2026-12-19 11:38:02.414920: 
-INFO: 2026-12-19 11:38:02.414967: 
-INFO: 2026-12-19 11:38:02.414978: Generated /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/objective_c.dylib
+INFO: 2026-12-19 13:28:11.206461: 
+INFO: 2026-12-19 13:28:11.206488: 
+INFO: 2026-12-19 13:28:11.206501: Generated /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/input_stream_adapter.m.o
+
+INFO: 2026-12-19 13:28:11.235303: 
+INFO: 2026-12-19 13:28:11.235327: 
+INFO: 2026-12-19 13:28:11.235338: Generated /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/objective_c_bindings_generated.m.o
+
+INFO: 2026-12-19 13:28:11.235647: Running: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -shared -Wl,-encryptable -undefined dynamic_lookup -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -target arm64-apple-darwin -mmacos-version-min=13 -framework Foundation /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/include/dart_api_dl.c.o /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/objective_c.c.o /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/input_stream_adapter.m.o /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/objective_c.m.o /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/observer.m.o /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/ns_number.m.o /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/protocol.m.o /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/obj/src/objective_c_bindings_generated.m.o -o /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/objective_c.dylib
+
+INFO: 2026-12-19 13:28:11.395928: 
+INFO: 2026-12-19 13:28:11.395970: 
+INFO: 2026-12-19 13:28:11.395979: Generated /Users/abubakar/Desktop/flutter_projects/version_sentry/.dart_tool/hooks_runner/shared/objective_c/build/7ad245dadc/objective_c.dylib
 

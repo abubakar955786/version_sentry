@@ -10,6 +10,7 @@ import 'package:shared_preferences_android/shared_preferences_android.dart' as s
 import 'package:url_launcher_android/url_launcher_android.dart' as url_launcher_android;
 import 'package:shared_preferences_foundation/shared_preferences_foundation.dart' as shared_preferences_foundation;
 import 'package:url_launcher_ios/url_launcher_ios.dart' as url_launcher_ios;
+import 'package:version_sentry/version_sentry.dart' as version_sentry;
 import 'package:package_info_plus/package_info_plus.dart' as package_info_plus;
 import 'package:path_provider_linux/path_provider_linux.dart' as path_provider_linux;
 import 'package:shared_preferences_linux/shared_preferences_linux.dart' as shared_preferences_linux;
@@ -60,6 +61,15 @@ class _PluginRegistrant {
       } catch (err) {
         print(
           '`url_launcher_ios` threw an error: $err. '
+          'The app may not function as expected until you remove this plugin from pubspec.yaml'
+        );
+      }
+
+      try {
+        version_sentry.VersionSentry.registerWith();
+      } catch (err) {
+        print(
+          '`version_sentry` threw an error: $err. '
           'The app may not function as expected until you remove this plugin from pubspec.yaml'
         );
       }
