@@ -1,0 +1,6 @@
+/build/
+/example/build/
+/.dart_tool/
+/example/.dart_tool/
+*.iml
+/screenshots/bg_update.png
