@@ -8,7 +8,7 @@ user to update. On Android it can also update in the background through Google P
 
 | Minor Update | Major Update | Android Background Update |
 |----------------------|--------------|---------------------------|
-| <img src="https://raw.githubusercontent.com/abubakar955786/version_sentry/main/screenshots/minor_update.png" alt="minor_update" height="500"> | <img src="https://raw.githubusercontent.com/abubakar955786/version_sentry/main/screenshots/major_update.png" alt="major_update" height="500"> | <img src="https://raw.githubusercontent.com/abubakar955786/version_sentry/main/screenshots/background_update.png" alt="android_background_update" height="500"> |
+| <img src="https://raw.githubusercontent.com/abubakar955786/version_sentry/main/screenshots/minor_update.png" alt="minor_update" height="500"> | <img src="https://raw.githubusercontent.com/abubakar955786/version_sentry/main/screenshots/major_update.png" alt="major_update" height="500"> | <img src="https://raw.githubusercontent.com/abubakar955786/version_sentry/main/screenshots/background_update.png" alt="background_update" height="500"> |
 
 ## Features
 
