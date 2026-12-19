@@ -1,3 +1,9 @@
+## 2.0.2
+
+- Declared iOS as a supported platform, so pub.dev lists both Android and iOS. iOS stays Dart-only
+  (no native code): the store check and prompts work, and Update opens the App Store.
+- Screenshots in the README now render at the same height.
+
 ## 2.0.1
 
 ### Docs

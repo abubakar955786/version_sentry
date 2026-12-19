@@ -8,6 +8,10 @@ import 'package:version_sentry/network_manager/network_manager.dart';
 import 'package:version_sentry/version_sentry_info.dart';
 
 class VersionSentry {
+  /// Called by Flutter's plugin registrant on iOS, where the plugin is Dart-only. Does nothing:
+  /// iOS has no in-app update API, so there is no native code to register.
+  static void registerWith() {}
+
   static Future<VersionSentryInfo?> versionSentryInfo({
     String? packageName, String? bundleId,
     bool androidHtmlReleaseNotes = false,

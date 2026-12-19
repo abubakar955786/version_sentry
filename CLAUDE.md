@@ -9,10 +9,11 @@ version of the host app against its installed version, prompts the user to updat
 download and install the update in-app via Play's in-app update API. Current version: see
 `pubspec.yaml` / `CHANGELOG.md`.
 
-It became a plugin (from a pure-Dart package) in 2.0.0 — `pubspec.yaml` declares an `android`
-platform only. There is deliberately **no iOS platform code**: Apple provides no API for an app to
-install its own update, and guideline 2.5.2 forbids it, so iOS always falls back to opening the store
-page.
+It became a plugin (from a pure-Dart package) in 2.0.0. `pubspec.yaml` declares `android` (native
+Kotlin) and, since 2.0.2, `ios` as Dart-only (`dartPluginClass: VersionSentry`, whose
+`registerWith()` is a no-op) so pub.dev lists both platforms — pub.dev derives the platform tags from
+that list. There is deliberately **no iOS native code**: Apple provides no API for an app to install
+its own update, and guideline 2.5.2 forbids it, so iOS always falls back to opening the store page.
 
 **Minimum toolchain: Dart 3.13 / Flutter 3.47** (`environment:` in `pubspec.yaml`). The floor is set
 by dependencies, not by the plugin's own code: `material_ui` 1.14 needs Flutter 3.47 and

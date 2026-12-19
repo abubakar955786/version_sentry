@@ -1,6 +1,6 @@
 name: version_sentry
 description: "A Flutter package to help apps stay up-to-date by fetching the latest version from the Play Store (Android) or App Store (iOS)"
-version: 2.0.1
+version: 2.0.2
 repository: https://github.com/abubakar955786/version_sentry.git
 
 environment:
@@ -31,13 +31,15 @@ dev_dependencies:
 # The following section is specific to Flutter packages.
 flutter:
 
-  # Android-only platform code backing the in-app auto update flow.
-  # iOS has no equivalent API, so no iOS implementation is declared.
+  # Android platform code backs the in-app auto update flow. iOS has no equivalent API, so it is
+  # declared Dart-only (no native code): the store check and prompts work, Update opens the App Store.
   plugin:
     platforms:
       android:
         package: com.versionsentry
         pluginClass: VersionSentryPlugin
+      ios:
+        dartPluginClass: VersionSentry
 
   # To add assets to your package, add an assets section, like this:
   # assets:
