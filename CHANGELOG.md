@@ -1,3 +1,8 @@
+## 2.0.3-beta.3
+
+- README: the "When each prompt shows" table is shorter and easier to read, and the Android
+  background update screenshot is smaller.
+
 ## 2.0.3-beta.2
 
 - A failed store lookup (for example with no network) now logs a single line instead of a full
