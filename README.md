@@ -64,18 +64,17 @@ Versions are `major.minor.patch`. One prompt shows per launch, the first match i
 3. **Minor** — if `showMinorUpdate` is `true` or `onMinorUpdate` is set.
 4. **Patch** — if `showPatchUpdate` is `true` or `onPatchUpdate` is set.
 
-| Store says | Play has an update?¹ | Shows                                       |
-|------------|----------------------|---------------------------------------------|
-| major      | any                  | Major screen / `onMajorUpdate`              |
-| major (off)² | yes                | Play's dialog                               |
-| minor      | yes                  | Play's dialog                               |
-| minor      | no                   | Minor sheet / `onMinorUpdate`               |
-| patch      | yes                  | Play's dialog                               |
-| patch      | no                   | Patch sheet / `onPatchUpdate` (off by default) |
-| no update  | yes                  | Play's dialog                               |
+| Store has          | Play has an update?* | Shows                          |
+|--------------------|----------------------|--------------------------------|
+| major              | any                  | Major screen                   |
+| minor, patch, none | yes                  | Android background update      |
+| minor              | no                   | Minor sheet                    |
+| patch              | no                   | Patch sheet (off by default)   |
 
-¹ Always "no" on iOS, with `androidBackgroundUpdate: false`, or for builds not installed from Play.
-² `showMajorUpdate: false` and no `onMajorUpdate`.
+\* Always "no" on iOS, with `androidBackgroundUpdate: false`, or for builds not installed from Play.
+
+If you turn the major screen off, a major update shows the Android background update when Play has
+one, and nothing otherwise.
 
 The largest number wins (1.0.0 → 2.1.1 is a major update), and a prompt that is turned off never falls
 back to a smaller one. If a prompt's reminder hasn't passed, nothing shows that launch.
@@ -125,7 +124,7 @@ It never throws on a network failure: you get `storeVersion: '0.0.0'` and every 
 With `androidBackgroundUpdate: true`, Play shows its own **Update available** dialog. Once the user
 accepts, the update downloads in the background and installs when it finishes (the app restarts).
 
-<img src="https://raw.githubusercontent.com/abubakar955786/version_sentry/main/screenshots/background_update.png" alt="android_background_update" height="400">
+<img src="https://raw.githubusercontent.com/abubakar955786/version_sentry/main/screenshots/background_update.png" alt="android_background_update" height="300">
 <br><br>
 
 - The app must be **installed from Google Play**. `flutter run` builds never get an update; test with
