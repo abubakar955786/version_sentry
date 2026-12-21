@@ -124,7 +124,7 @@ It never throws on a network failure: you get `storeVersion: '0.0.0'` and every 
 With `androidBackgroundUpdate: true`, Play shows its own **Update available** dialog. Once the user
 accepts, the update downloads in the background and installs when it finishes (the app restarts).
 
-<img src="https://raw.githubusercontent.com/abubakar955786/version_sentry/main/screenshots/background_update.png" alt="android_background_update" height="300">
+<img src="https://raw.githubusercontent.com/abubakar955786/version_sentry/main/screenshots/background_update.png" alt="android_background_update" width="220">
 <br><br>
 
 - The app must be **installed from Google Play**. `flutter run` builds never get an update; test with

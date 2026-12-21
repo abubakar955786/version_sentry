@@ -1,3 +1,16 @@
+## 2.0.3
+
+Rolls up the 2.0.3 betas below.
+
+- **Android:** builds with AGP 9 / Gradle 9.5 / Flutter 3.50: compiles against API 36 (fixes the
+  `checkDebugAarMetadata` failure with `package_info_plus` 10), uses built-in Kotlin instead of
+  applying the Kotlin Gradle Plugin, targets Java 17 and always sets the `namespace`. `minSdk`
+  stays 21.
+- **Dependencies:** `material_ui` is loosened to `^1.13.0`.
+- **Logging:** a failed store lookup logs one line instead of a stack trace.
+- **README:** shorter prompt table, and the Android background update screenshot is shown smaller on
+  pub.dev too.
+
 ## 2.0.3-beta.3
 
 - README: the "When each prompt shows" table is shorter and easier to read, and the Android
